@@ -2934,7 +2934,8 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-/* HỆ THỐNG ĐĂNG KÝ & ĐĂNG NHẬP ĐỒNG BỘ ĐA THIẾT BỊ */
+/* HỆ THỐNG ĐĂNG KÝ & ĐĂNG NHẬP ĐỒNG BỘ ĐA THIẾT BỊ (CHẠY TRÊN GITHUB) */
+var GAS_API_URL = 'https://google.com';
 var CURRENT_USER_KEY = 'zalo_sim_current_user';
 var authMode = 'login';
 var cloudSaveTimer = null;
@@ -2943,6 +2944,17 @@ var lastSyncedJson = '';
 var initialLoggedUser = localStorage.getItem(CURRENT_USER_KEY);
 if (initialLoggedUser) {
   STORAGE_KEY = 'zalo_simulator_data_user_' + initialLoggedUser;
+}
+
+function callCloudApi(payload, onSuccess, onError) {
+  fetch(GAS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) { if (onSuccess) onSuccess(data); })
+  .catch(function(err) { if (onError) onError(err); });
 }
 
 function switchAuthTab(mode) {
@@ -2982,18 +2994,14 @@ function submitAuthForm() {
     return;
   }
 
-  if (typeof google === 'undefined' || !google.script || !google.script.run) {
-    alert('Chức năng đồng bộ chỉ chạy trên link Web App của Google Apps Script!');
-    return;
-  }
-
   var oldBtnText = submitBtn.innerText;
   submitBtn.innerText = '⏳ Đang xử lý...';
   submitBtn.disabled = true;
 
   if (authMode === 'register') {
-    google.script.run
-      .withSuccessHandler(function(res) {
+    callCloudApi(
+      { action: 'register', username: username, password: password },
+      function(res) {
         submitBtn.innerText = oldBtnText;
         submitBtn.disabled = false;
         alert(res.msg);
@@ -3001,16 +3009,17 @@ function submitAuthForm() {
           passInp.value = '';
           switchAuthTab('login');
         }
-      })
-      .withFailureHandler(function(err) {
+      },
+      function(err) {
         submitBtn.innerText = oldBtnText;
         submitBtn.disabled = false;
         alert('Lỗi đăng ký: ' + err.message);
-      })
-      .registerUserCloud(username, password);
+      }
+    );
   } else {
-    google.script.run
-      .withSuccessHandler(function(res) {
+    callCloudApi(
+      { action: 'login', username: username, password: password },
+      function(res) {
         submitBtn.innerText = oldBtnText;
         submitBtn.disabled = false;
         if (!res.ok) {
@@ -3022,13 +3031,13 @@ function submitAuthForm() {
           localStorage.setItem('zalo_simulator_data_user_' + username, res.data);
         }
         location.reload();
-      })
-      .withFailureHandler(function(err) {
+      },
+      function(err) {
         submitBtn.innerText = oldBtnText;
         submitBtn.disabled = false;
         alert('Lỗi đăng nhập: ' + err.message);
-      })
-      .loginUserCloud(username, password);
+      }
+    );
   }
 }
 
@@ -3042,37 +3051,40 @@ var originalSaveState = saveState;
 saveState = function() {
   originalSaveState();
   var loggedUser = localStorage.getItem(CURRENT_USER_KEY);
-  if (loggedUser && typeof google !== 'undefined' && google.script && google.script.run) {
+  if (loggedUser) {
     var badge = document.getElementById('saveBadge');
-      if (badge) badge.innerText = '⏳ Đang đồng bộ Drive...';
+    if (badge) badge.innerText = '⏳ Đang đồng bộ Drive...';
 
-  clearTimeout(cloudSaveTimer);
-  cloudSaveTimer = setTimeout(function() {
-    var jsonToSave = JSON.stringify(appState);
-    google.script.run
-      .withSuccessHandler(function() {
-        cloudSaveTimer = null;
-        lastSyncedJson = jsonToSave;
-        if (badge) badge.innerText = '☁️ Đã đồng bộ Drive';
-      })
-      .withFailureHandler(function() {
-        cloudSaveTimer = null;
-        if (badge) badge.innerText = '⚠️ Lỗi đồng bộ';
-      })
-      .saveUserDataCloud(loggedUser, jsonToSave);
-  }, 600);
-}
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(function() {
+      var jsonToSave = JSON.stringify(appState);
+      callCloudApi(
+        { action: 'save', username: loggedUser, data: jsonToSave },
+        function() {
+          cloudSaveTimer = null;
+          lastSyncedJson = jsonToSave;
+          if (badge) badge.innerText = '☁️ Đã đồng bộ Drive';
+        },
+        function() {
+          cloudSaveTimer = null;
+          if (badge) badge.innerText = '⚠️ Lỗi đồng bộ';
+        }
+      );
+    }, 600);
+  }
 };
 
 function syncPullFromDrive(isSilent) {
   var loggedUser = localStorage.getItem(CURRENT_USER_KEY);
-  if (!loggedUser || typeof google === 'undefined' || !google.script || !google.script.run) return;
+  if (!loggedUser) return;
 
   var badge = document.getElementById('saveBadge');
   if (!isSilent && badge) badge.innerText = '⏳ Đang tải từ Drive...';
 
-  google.script.run
-    .withSuccessHandler(function(cloudJson) {
+  callCloudApi(
+    { action: 'load', username: loggedUser },
+    function(res) {
+      var cloudJson = res && res.data ? res.data : '';
       if (cloudJson && cloudJson !== lastSyncedJson && cloudJson !== localStorage.getItem(STORAGE_KEY)) {
         lastSyncedJson = cloudJson;
         localStorage.setItem(STORAGE_KEY, cloudJson);
@@ -3084,11 +3096,11 @@ function syncPullFromDrive(isSilent) {
         setChatMode(appState.chatMode, true);
       }
       if (!isSilent && badge) badge.innerText = '☁️ Đã đồng bộ Drive';
-    })
-    .withFailureHandler(function() {
+    },
+    function() {
       if (!isSilent && badge) badge.innerText = '⚠️ Lỗi tải Drive';
-    })
-    .loadUserDataCloud(loggedUser);
+    }
+  );
 }
 
 window.onload = function() {
@@ -3116,3 +3128,4 @@ window.onload = function() {
 </script>
 </body>
 </html>
+
