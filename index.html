@@ -1,1 +1,2771 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background-color: #18191a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      gap: 24px;
+      padding: 20px;
+    }
 
+    /* Bảng điều khiển bên trái */
+    .control-panel {
+      background: #242526;
+      color: #e4e6eb;
+      padding: 20px;
+      border-radius: 16px;
+      width: 380px;
+      max-height: 880px;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #3e4042;
+      padding-bottom: 8px;
+    }
+    .panel-header h3 {
+      font-size: 16px;
+      color: #fff;
+    }
+    .save-badge {
+      font-size: 11px;
+      background: #1b5e20;
+      color: #a5d6a7;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-group label {
+      font-size: 12px;
+      color: #b0b3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .row-2 {
+      display: flex;
+      gap: 8px;
+    }
+    .control-group input[type="text"], .control-group select {
+      background: #3a3b3c;
+      border: 1px solid #4e4f50;
+      color: white;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+    .control-group input[type="text"]:focus {
+      border-color: #0068ff;
+    }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: 0.2s;
+      text-align: center;
+      display: inline-block;
+    }
+    .btn-blue { background: #0068ff; color: white; }
+    .btn-blue:hover { background: #0056d6; }
+    .btn-dark { background: #3a3b3c; color: #e4e6eb; border: 1px solid #555; }
+    .btn-dark:hover { background: #4e4f50; }
+    .btn-red { background: #e53935; color: white; }
+    
+    .mode-switch {
+      display: flex;
+      background: #3a3b3c;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 7px;
+      border: none;
+      background: transparent;
+      color: #b0b3b8;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .mode-btn.active {
+      background: #0068ff;
+      color: white;
+    }
+
+    /* Danh sách tài khoản & nhóm */
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #1c1d1e;
+      padding: 8px;
+      border-radius: 8px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+    .member-item, .group-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #2c2d2e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+    .member-item.selected, .group-item.selected {
+      border-color: #0068ff;
+      background: rgba(0, 104, 255, 0.2);
+    }
+    .member-info, .group-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      overflow: hidden;
+    }
+    .member-info img, .group-info img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* Khung điện thoại Zalo chuẩn iOS */
+    .phone-frame {
+      width: 480px;
+      height: 880px;
+      background-color: #e2e9f1;
+      border-radius: 36px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 10px solid #2c2c2c;
+      position: relative;
+    }
+
+  /* Cố định kích thước avatar và icon trên thanh tiêu đề */
+  .zalo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #0084ff;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .header-left svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  #headerAvatar {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .header-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .header-name {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-status {
+    font-size: 11px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+     /* Chuẩn hóa hàng tin nhắn và bong bóng chat */
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 10px;
+    position: relative;
+    width: 100%;
+  }
+  .msg-row.me {
+    justify-content: flex-end;
+  }
+  .msg-row.them {
+    justify-content: flex-start;
+  }
+  .msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .bubble {
+    max-width: 72%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    position: relative;
+  }
+  .msg-row.them .bubble {
+    background: #ffffff;
+    color: #111;
+    border-top-left-radius: 4px;
+  }
+  .msg-row.me .bubble {
+    background: #e5efff;
+    color: #111;
+    border-top-right-radius: 4px;
+  }
+
+  /* Giới hạn kích thước ảnh gửi trong chat */
+  .bubble.img-bubble {
+    padding: 4px;
+    background: transparent !important;
+    box-shadow: none;
+  }
+  .bubble.img-bubble img {
+    max-width: 220px !important;
+    max-height: 260px !important;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* Ẩn nút Sửa/Thu hồi/Xóa, chỉ hiện khi di chuột vào tin nhắn */
+  .msg-actions {
+    display: none;
+    gap: 4px;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 3px 6px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .msg-row:hover .msg-actions {
+    display: flex;
+  }
+  .msg-actions button {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .msg-actions button:hover {
+    text-decoration: underline;
+  }
+  .msg-actions button.del {
+    color: #ff7b7b;
+  }
+  .msg-time {
+    display: block;
+    font-size: 10px;
+    color: #768396;
+    margin-top: 4px;
+    text-align: right;
+  }
+
+     /* Đẩy thanh nhập tin nhắn xuống sát đáy điện thoại */
+  .phone-frame {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+  .zalo-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    flex-shrink: 0;
+  }
+  .zalo-footer input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    background: transparent;
+  }
+
+  /* Căn giữa nhãn thời gian "Hôm nay" */
+  .time-divider {
+    align-self: center;
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 12px;
+    border-radius: 12px;
+    margin: 8px 0 14px;
+  }
+
+  /* Căn chỉnh chữ "Đã xem" dưới tin nhắn của mình */
+  .status-badge {
+    align-self: flex-end;
+    font-size: 10px;
+    color: #768396;
+    margin-top: -6px;
+    margin-bottom: 8px;
+  }
+
+    /* Bong bóng Cuộc gọi */
+    .call-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 190px;
+    }
+    .call-icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .call-icon-circle.normal { background: #e8f3ff; color: #0068ff; }
+    .call-icon-circle.missed { background: #ffebee; color: #e53935; }
+    .call-details strong {
+      display: block;
+      font-size: 15px;
+      color: #111;
+    }
+    .call-details strong.missed-text { color: #e53935; }
+    .call-details span {
+      font-size: 13px;
+      color: #666;
+    }
+    .call-again-btn {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.08);
+      text-align: center;
+      color: #0068ff;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Thanh nhập liệu dưới đáy */
+    .zalo-footer {
+      background-color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid #e5e5e5;
+    }
+    .footer-icon {
+      display: flex;
+      align-items: center;
+      color: #666;
+      cursor: pointer;
+    }
+    .zalo-footer input[type="text"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      padding: 4px;
+      color: #111;
+    }
+    .send-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Màn hình Profile Zalo */
+    .profile-screen {
+      position: absolute;
+      inset: 0;
+      background: #f4f5f7;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+    }
+    .profile-cover {
+      height: 230px;
+      background: linear-gradient(135deg, #0068ff, #00c6ff);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      padding: 18px;
+    }
+    .profile-back {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .profile-main {
+      background: white;
+      padding: 0 20px 20px;
+      text-align: center;
+      position: relative;
+      border-bottom: 8px solid #eef0f3;
+    }
+    .profile-avt {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      border: 4px solid white;
+      object-fit: cover;
+      margin-top: -52px;
+      background: #ddd;
+    }
+    .profile-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111;
+      margin-top: 8px;
+    }
+    .profile-bio {
+      font-size: 14px;
+      color: #666;
+      margin-top: 4px;
+    }
+    .profile-actions {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 18px;
+    }
+    .p-act-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #333;
+      cursor: pointer;
+    }
+    .p-act-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #f0f4f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0068ff;
+    }
+    .profile-info-list {
+      background: white;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .p-info-row {
+      display: flex;
+      font-size: 15px;
+      border-bottom: 1px solid #f0f0f0;
+      padding-bottom: 12px;
+    }
+    .p-info-label { width: 120px; color: #777; }
+    .p-info-val { color: #111; font-weight: 500; flex: 1; }
+     /* 1. Tối ưu giao diện trên Điện thoại di động (Mobile Responsive) */
+  @media (max-width: 850px) {
+    body {
+      flex-direction: column !important;
+      height: auto !important;
+      min-height: 100vh;
+      padding: 10px !important;
+      gap: 16px !important;
+      overflow-y: auto !important;
+    }
+    .control-panel, .sidebar, .left-panel {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+    }
+    .phone-frame {
+      width: 100% !important;
+      max-width: 400px !important;
+      height: 680px !important;
+      margin: 0 auto 20px auto !important;
+      border-radius: 28px !important;
+    }
+  }
+
+  /* 2. Khu vực thêm/xóa thành viên riêng trong nhóm */
+  .group-member-manager {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .add-member-row {
+    display: flex;
+    gap: 6px;
+  }
+  .add-member-row select {
+    flex: 1;
+    background: #1e2229;
+    color: #fff;
+    border: 1px solid #3a3f4b;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  .add-member-row button {
+    background: #0068ff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 3. Nút lưu ảnh trực tiếp về máy */
+  .btn-save-img {
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .btn-save-img:hover {
+    opacity: 0.92;
+  }
+   /* CHẾ ĐỘ ĐÊM (DARK MODE) CHO KHUNG ĐIỆN THOẠI */
+  .phone-frame.dark-mode .chat-body {
+    background-color: #121212 !important;
+  }
+  .phone-frame.dark-mode .zalo-header {
+    background: #1f1f1f !important;
+    border-bottom: 1px solid #2c2c2c;
+  }
+  .phone-frame.dark-mode .zalo-footer {
+    background: #1f1f1f !important;
+    border-top: 1px solid #2c2c2c !important;
+  }
+  .phone-frame.dark-mode .zalo-footer input {
+    color: #ffffff !important;
+  }
+  .phone-frame.dark-mode .msg-row.them .bubble {
+    background: #262626 !important;
+    color: #f1f1f1 !important;
+  }
+  .phone-frame.dark-mode .msg-row.me .bubble {
+    background: #0052cc !important;
+    color: #ffffff !important;
+  }
+  .phone-frame.dark-mode .msg-time {
+    color: #b0b8c4 !important;
+  }
+  .phone-frame.dark-mode .call-box {
+    background: #262626 !important;
+    color: #ffffff !important;
+  }
+
+  /* TÙY CHỈNH HÌNH NỀN ĐOẠN CHAT */
+  .chat-body.has-wallpaper {
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+  .theme-control-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .theme-btn-row {
+    display: flex;
+    gap: 6px;
+  }
+  .theme-btn-row button, .theme-btn-row label {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 6px;
+    border: 1px solid #3a3f4b;
+    background: #1e2229;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .theme-btn-row button:hover, .theme-btn-row label:hover {
+    background: #2a303c;
+  }
+    /* MÀU GIAO DIỆN ĐÊM CHUẨN ZALO (NHƯ ẢNH 2) */
+  .phone-frame.dark-mode .chat-body {
+    background-color: #141518 !important;
+  }
+  .phone-frame.dark-mode .zalo-header {
+    background: #1c1e22 !important;
+    border-bottom: 1px solid #2a2d34;
+  }
+  .phone-frame.dark-mode .zalo-footer {
+    background: #1c1e22 !important;
+    border-top: 1px solid #2a2d34 !important;
+  }
+  .phone-frame.dark-mode .zalo-footer input {
+    color: #f1f3f5 !important;
+  }
+  .phone-frame.dark-mode .msg-row.them .bubble {
+    background: #26282c !important;
+    color: #f1f3f5 !important;
+    border: 1px solid #30333a;
+  }
+  .phone-frame.dark-mode .msg-row.me .bubble {
+    background: #20374c !important;
+    color: #f1f3f5 !important;
+    border: 1px solid #2a4761;
+  }
+  .phone-frame.dark-mode .msg-time {
+    color: #8e96a4 !important;
+  }
+
+  /* ĐỒNG BỘ BONG BÓNG CUỘC GỌI */
+  .call-box {
+    background: transparent !important;
+    display: flex;
+    flex-direction: column;
+    min-width: 185px;
+    padding: 2px 0;
+  }
+  .call-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .call-icon-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .call-icon-circle.normal {
+    background: rgba(0, 104, 255, 0.15);
+    color: #3b82f6;
+  }
+  .call-icon-circle.missed {
+    background: rgba(239, 68, 68, 0.18);
+    color: #ef4444;
+  }
+  .call-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .call-title.missed-text {
+    color: #f87171;
+  }
+  .call-sub {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-top: 2px;
+  }
+  .call-divider {
+    height: 1px;
+    background: rgba(128, 128, 128, 0.25);
+    margin: 8px 0 6px;
+  }
+  .call-action {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #3b82f6;
+    letter-spacing: 0.4px;
+  }
+  .phone-frame.dark-mode .call-action {
+    color: #60a5fa;
+  }
+
+  /* THANH THẢ EMOJI & HUY HIỆU REACTION */
+  .msg-actions {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(24, 26, 30, 0.95);
+    padding: 5px 8px;
+    border-radius: 10px;
+    border: 1px solid #343842;
+    z-index: 20;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  .msg-row:hover .msg-actions {
+    display: flex;
+  }
+  .emoji-bar {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid #343842;
+    padding-bottom: 4px;
+  }
+  .emoji-btn {
+    cursor: pointer;
+    font-size: 14px;
+    transition: transform 0.15s;
+    user-select: none;
+  }
+  .emoji-btn:hover {
+    transform: scale(1.25);
+  }
+  .action-text-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .reaction-badge {
+    position: absolute;
+    bottom: -10px;
+    right: 8px;
+    background: #2b2e34;
+    border: 1.5px solid #141518;
+    border-radius: 12px;
+    padding: 1px 6px;
+    font-size: 12px;
+    line-height: 1.2;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    cursor: pointer;
+    z-index: 5;
+  }
+  .phone-frame:not(.dark-mode) .reaction-badge {
+    background: #ffffff;
+    border-color: #e2e9f1;
+  }
+
+  /* HÌNH TRÒN AVATAR "ĐÃ XEM" */
+  .seen-avatar-wrap {
+    align-self: flex-end;
+    margin-top: -4px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .seen-avatar-wrap img {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+   /* FONT CHỮ ĐẬM RÕ NÉT NHƯ ẢNH MẪU */
+  .bubble, .msg-body-content {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 14.5px !important;
+    letter-spacing: -0.1px;
+  }
+  .sender-name {
+    font-weight: 600 !important;
+  }
+  #headerAvatar, .msg-avatar, .member-info img, .group-info img {
+    object-fit: cover !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  /* CHỮ TIN NHẮN TO, ĐẬM & BO GÓC NHƯ ẢNH MẪU */
+  .bubble, .msg-body-content {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 14.5px !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.1px;
+  }
+  .bubble {
+    padding: 10px 15px !important;
+    border-radius: 18px !important;
+  }
+
+  /* MÀU TÊN NGƯỜI GỬI TRONG NHÓM: ĐEN/XÁM NHƯ ẢNH 2 */
+  .sender-name {
+    color: #526071 !important;
+    font-weight: 600 !important;
+    font-size: 12.5px !important;
+    margin-bottom: 4px !important;
+  }
+  .phone-frame.dark-mode .sender-name {
+    color: #9ca3af !important;
+  }
+    /* CĂN GIỮA CHIỀU DỌC CHO CHỮ TRONG BONG BÓNG CHAT */
+  .bubble {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    padding: 8px 14px 6px !important;
+  }
+  .msg-body-content {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 22px;
+  }
+  .msg-time {
+    align-self: flex-end !important;
+    margin-top: 2px !important;
+    line-height: 1 !important;
+  }
+     /* BỐ CỤC GIỜ NẰM NGOÀI CẠNH BONG BÓNG & TIN NHẮN CỦA MÌNH SÁT LỀ PHẢI */
+  .msg-row {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+    width: 100% !important;
+    position: relative;
+  }
+  .msg-row.me {
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+  }
+  .msg-row.them {
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+  }
+  .msg-avatar {
+    align-self: flex-start !important;
+    margin-top: 2px;
+  }
+  .msg-content-col {
+    display: flex;
+    flex-direction: column;
+    max-width: 76% !important;
+  }
+  .msg-row.me .msg-content-col {
+    align-items: flex-end !important;
+  }
+  .msg-row.them .msg-content-col {
+    align-items: flex-start !important;
+  }
+  .bubble-time-wrap {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .msg-row.me .bubble-time-wrap {
+    flex-direction: row-reverse !important;
+  }
+  .msg-row.them .bubble-time-wrap {
+    flex-direction: row !important;
+  }
+
+  /* Ô NHẬP GIỜ TÙY CHỈNH Ở THANH FOOTER */
+  .custom-time-input {
+    width: 64px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 4px 6px;
+    font-size: 12px;
+    text-align: center;
+    outline: none;
+    background: rgba(128, 128, 128, 0.1);
+    color: inherit;
+    flex-shrink: 0;
+  }
+  .phone-frame.dark-mode .custom-time-input {
+    border-color: #374151;
+    color: #f3f4f6;
+  }
+   /* GIỚI HẠN CHIỀU NGANG TỐI ĐA Ô TIN NHẮN ĐẾN VẠCH ĐỎ (KHÔNG BỊ XUỐNG DÒNG SỚM) */
+  .msg-row {
+    max-width: 100% !important;
+  }
+  .msg-content-col {
+    max-width: 66% !important;
+  }
+  .bubble-time-wrap {
+    max-width: 100% !important;
+  }
+  .bubble {
+    max-width: calc(100% - 42px) !important;
+    width: fit-content !important;
+  }
+  .msg-body-content {
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  /* CHỈNH RIÊNG FONT CHỮ TRÊN ĐIỆN THOẠI XUỐNG 300 (MÁY TÍNH GIỮ NGUYÊN) */
+  @media (max-width: 850px) {
+    .bubble, .msg-body-content {
+      font-weight: 300 !important;
+      font-size: 14.5px !important;
+    }
+  }
+   /* SỬA LỖI BONG BÓNG BỊ THỪA KHOẢNG TRỐNG TRÊN & XUỐNG DÒNG SỚM */
+  .msg-row {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    align-items: flex-end !important;
+  }
+  .msg-content-col {
+    max-width: 78% !important;
+    width: auto !important;
+  }
+  .bubble-time-wrap {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+  .bubble {
+    display: block !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    min-height: unset !important;
+    height: auto !important;
+    padding: 9px 14px !important;
+    border-radius: 16px !important;
+  }
+  .msg-body-content {
+    display: block !important;
+    width: auto !important;
+    min-height: unset !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    line-height: 1.38 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+   /* SỬA DỨT ĐIỂM LỖI XUỐNG DÒNG SỚM & TRÀN LINK DÀI */
+  .msg-row {
+    display: flex !important;
+    align-items: flex-end !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .msg-content-col {
+    display: flex !important;
+    flex-direction: column !important;
+    max-width: 78% !important;
+    min-width: 0 !important;
+  }
+  .bubble-time-wrap {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .bubble {
+    display: block !important;
+    width: fit-content !important;
+    max-width: calc(100% - 42px) !important;
+    min-width: 0 !important;
+    padding: 9px 14px !important;
+    border-radius: 16px !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .msg-body-content {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+    /* DỌN SẠCH XUNG ĐỘT & CĂN GIỮA CHUẨN XÁC */
+  .msg-row {
+    display: flex !important;
+    align-items: flex-end !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .msg-content-col {
+    display: flex !important;
+    flex-direction: column !important;
+    max-width: 78% !important;
+    min-width: 0 !important;
+  }
+  .bubble-time-wrap {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+  .bubble {
+    display: inline-block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 9px 14px !important;
+    border-radius: 16px !important;
+  }
+  .msg-body-content {
+    display: inline !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4 !important;
+  }
+  /* MỞ RỘNG BỀ NGANG BONG BÓNG & SỬA LỖI ÉP DÒNG */
+  .chat-body {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .msg-row {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .msg-content-col {
+    flex: 0 1 auto !important;
+    max-width: calc(100% - 46px) !important;
+    min-width: 0 !important;
+  }
+  .bubble-time-wrap {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+  .bubble {
+    display: inline-block !important;
+    width: auto !important;
+    max-width: calc(100% - 42px) !important;
+    padding: 9px 14px !important;
+    border-radius: 16px !important;
+  }
+  .msg-body-content {
+    display: inline !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4 !important;
+  }
+  /* ÉP CÂU NGẮN LUÔN NẰM TRÊN 1 DÒNG & KHÔNG BỊ BÓP CHIỀU RỘNG */
+  .msg-content-col {
+    flex: 1 1 auto !important;
+    max-width: 82% !important;
+  }
+  .bubble {
+    width: max-content !important;
+    max-width: calc(100% - 42px) !important;
+  }
+  .msg-body-content {
+    white-space: normal !important;
+  }
+    /* MỞ RỘNG TỐI ĐA KHUNG TIN NHẮN & KHÔNG TỰ ĐỘNG XUỐNG DÒNG (GIỮ NGUYÊN FONT/CỠ CHỮ) */
+  .msg-row {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .msg-content-col {
+    flex: 1 1 auto !important;
+    max-width: calc(100% - 44px) !important;
+  }
+  .bubble-time-wrap {
+    max-width: 100% !important;
+  }
+  .bubble {
+    width: max-content !important;
+    max-width: calc(100% - 40px) !important;
+  }
+  .msg-body-content {
+    white-space: pre-line !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+    /* ÔM SÁT CHỮ TUYỆT ĐỐI & KHÔNG THỪA KHOẢNG TRỐNG BÊN PHẢI */
+  .msg-row {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .msg-content-col {
+    flex: 0 1 auto !important;
+    max-width: 78% !important;
+    min-width: 0 !important;
+  }
+  .bubble-time-wrap {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  .bubble {
+    display: inline-block !important;
+    width: auto !important;
+    max-width: calc(100% - 42px) !important;
+    padding: 9px 14px !important;
+    border-radius: 16px !important;
+  }
+  .msg-body-content {
+    display: inline !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+  }
+ /* GỬI ẢNH KHÔNG CÓ VIỀN BONG BÓNG XANH & BO GÓC NHƯ ẢNH 2 */
+  .bubble.img-bubble {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    max-width: 230px !important;
+  }
+  .bubble.img-bubble .msg-body-content {
+    display: block !important;
+    line-height: 0 !important;
+  }
+  .bubble.img-bubble img {
+    width: 100% !important;
+    max-width: 230px !important;
+    max-height: 300px !important;
+    height: auto !important;
+    border-radius: 14px !important;
+    display: block !important;
+    object-fit: cover !important;
+  }
+  /* TÁCH RỜI KHOẢNG CÁCH GIỮA CÁC BONG BÓNG TIN NHẮN */
+  .msg-row {
+    margin-bottom: 10px !important;
+  }
+  .bubble {
+    margin: 0 !important;
+    line-height: 1.4 !important;
+  }
+   /* MỞ RỘNG CHIỀU NGANG BONG BÓNG & ĐỒNG BỘ FONT CHUẨN */
+  .msg-row {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .msg-content-col {
+    flex: 0 1 auto !important;
+    max-width: 78% !important;
+    width: auto !important;
+  }
+  .bubble-time-wrap {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  .bubble {
+    display: block !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    padding: 9px 14px !important;
+    border-radius: 16px !important;
+  }
+  .msg-body-content {
+    display: block !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.38 !important;
+    white-space: pre-wrap !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  /* CHUẨN HÓA BỀ NGANG & KHỚP 100% CHIỀU CAO KHI XUẤT ẢNH */
+  .msg-row {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .msg-content-col {
+    flex: 0 1 auto !important;
+    max-width: 82% !important;
+    width: auto !important;
+  }
+  .bubble-time-wrap {
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+  .bubble {
+    display: block !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    padding: 9px 14px !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+  }
+  .msg-body-content {
+    display: block !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 20px !important;
+    white-space: pre-wrap !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  </style>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+<div class="control-panel">
+  <div class="panel-header">
+    <h3>Zalo Simulator</h3>
+    <span class="save-badge" id="saveBadge">✓ Đã lưu tự động</span>
+  </div>
+
+  <div class="control-group">
+    <label>Chế độ cuộc trò chuyện</label>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="mode11" onclick="setChatMode('1v1')">Chat 1 - 1</button>
+      <button type="button" class="mode-btn" id="modeGroup" onclick="setChatMode('group')">Chat Nhóm</button>
+    </div>
+  </div>
+
+  <!-- Cài đặt khi ở chế độ Chat Nhóm -->
+  <div class="control-group" id="groupSettingsBox" style="display: none;">
+    <label>Danh sách nhóm (Mỗi nhóm 1 đoạn chat riêng)</label>
+    <div class="member-list" id="groupList"></div>
+
+    <div class="row-2" style="margin-top:4px;">
+      <input type="text" id="newGroupName" placeholder="Tên nhóm mới...">
+      <label class="btn btn-dark" for="newGroupAvt" style="white-space:nowrap;">+ Ảnh</label>
+      <input type="file" id="newGroupAvt" accept="image/*" style="display:none;">
+      <button type="button" class="btn btn-blue" onclick="createNewGroup()">Tạo</button>
+    </div>
+
+    <label style="margin-top:6px;">Chỉnh sửa nhóm đang mở</label>
+    <div class="row-2">
+      <input type="text" id="inputGroupName" value="Hội Đi Ăn Đêm 🍜" oninput="updateGroupInfo()" placeholder="Tên nhóm...">
+      <label class="btn btn-dark" for="groupAvatarUpload" style="white-space:nowrap;">🖼️ Avt Nhóm</label>
+      <input type="file" id="groupAvatarUpload" accept="image/*" style="display:none;" onchange="uploadGroupAvatar(event)">
+    </div>
+    <input type="text" id="inputGroupStatus" value="3 thành viên" oninput="updateGroupInfo()" placeholder="Số thành viên..." style="margin-top:4px;">
+  </div>
+
+  <!-- Quản lý & Chọn nhiều tài khoản -->
+  <div class="control-group">
+    <label id="lblAccountList">Danh sách tài khoản (Mỗi người 1 khung chat riêng)</label>
+    <div class="member-list" id="memberList"></div>
+    <div class="row-2" style="margin-top:4px;">
+      <input type="text" id="newMemName" placeholder="Tên tài khoản mới...">
+      <label class="btn btn-dark" for="newMemAvt" style="white-space:nowrap;">+ Ảnh</label>
+      <input type="file" id="newMemAvt" accept="image/*" style="display:none;">
+      <button type="button" class="btn btn-blue" onclick="addAccount()">Tạo</button>
+    </div>
+  </div>
+
+  <!-- Trạng thái hoạt động 1-1 -->
+  <div class="control-group" id="singleStatusBox">
+    <label>Trạng thái người đang chat</label>
+    <input type="text" id="inputSingleStatus" value="Vừa mới truy cập" oninput="updateSingleStatus()">
+  </div>
+  <!-- Soạn tin nhắn & Chỉnh giờ -->
+<div class="control-group">
+  <label>Soạn tin nhắn & Chỉnh giờ</label>
+  <div class="row-2">
+    <input type="text" id="panelMsgInput" placeholder="Nhập nội dung tin nhắn..." onkeydown="if(event.key==='Enter') sendFromPanel()" style="flex:2;">
+    <input type="text" id="customMsgTime" placeholder="Giờ..." title="Nhập giờ tùy ý (VD: 19:05) hoặc để trống lấy giờ hiện tại" style="flex:1;text-align:center;">
+  </div>
+  <button type="button" class="btn" style="margin-top:6px;" onclick="sendFromPanel()">+ Gửi tin nhắn</button>
+</div>
+  <!-- Gửi ảnh & Cuộc gọi -->
+  <div class="control-group">
+    <label> Gửi hình ảnh & Cuộc gọi</label>
+    <label class="btn btn-blue" for="chatImgUpload">🖼️ Gửi ảnh vào đoạn chat</label>
+    <input type="file" id="chatImgUpload" accept="image/*" style="display:none;" onchange="sendChatImage(event)">
+
+    <div class="row-2" style="margin-top:6px;">
+      <select id="callType">
+        <option value="voice_ok">📞 Gọi thoại (Thành công)</option>
+        <option value="voice_miss">📞 Gọi thoại nhỡ</option>
+        <option value="video_ok">📹 Gọi video (Thành công)</option>
+        <option value="video_miss">📹 Gọi video nhỡ</option>
+      </select>
+      <input type="text" id="callDuration" value="02:15" placeholder="Thời gian" style="width:85px;">
+    </div>
+    <button type="button" class="btn btn-dark" onclick="sendCallMessage()">+ Chèn bong bóng cuộc gọi</button>
+  </div>
+
+  <!-- Profile -->
+  <div class="control-group">
+    <label>Trang cá nhân (Profile)</label>
+    <div class="row-2">
+      <button type="button" class="btn btn-blue" style="flex:1;" onclick="toggleProfile(true)">👤 Xem Profile</button>
+      <label class="btn btn-dark" for="coverUpload">🖼️ Đổi ảnh bìa</label>
+      <input type="file" id="coverUpload" accept="image/*" style="display:none;" onchange="uploadCover(event)">
+    </div>
+    <input type="text" id="profBio" value="Sống đơn giản cho đời thanh thản ✨" placeholder="Tiểu sử (Bio)" oninput="updateProfileFields()">
+    <input type="text" id="profDob" value="15/08/2002" placeholder="Ngày sinh" oninput="updateProfileFields()">
+  </div>
+
+  <div class="row-2">
+    <button type="button" class="btn btn-dark" style="flex:1;" onclick="clearChat()">🧹 Xóa đoạn chat này</button>
+    <div class="theme-control-box">
+  <div style="font-size:11px;color:#9ca3af;font-weight:600;">GIAO DIỆN & HÌNH NỀN CHAT</div>
+  <div class="theme-btn-row">
+    <button type="button" id="btnToggleTheme" onclick="toggleChatTheme()">🌙 Giao diện: Ngày</button>
+  </div>
+  <div class="theme-btn-row">
+    <label for="chatWallpaperUpload">🖼️ Đổi nền chat</label>
+    <input type="file" id="chatWallpaperUpload" accept="image/*" style="display:none;" onchange="uploadChatWallpaper(event)">
+    <button type="button" onclick="resetChatWallpaper()" style="flex:0.6;color:#ff7b7b;">Xóa nền</button>
+  </div>
+</div>
+    <button type="button" class="btn-save-img" onclick="downloadChatImage()">📥 Lưu ảnh đoạn chat về máy</button>
+    <button type="button" class="btn btn-red" style="flex:1;" onclick="resetAllData()">⚠️ Đặt lại gốc</button>
+  </div>
+</div>
+
+<!-- KHUNG ĐIỆN THOẠI ZALO -->
+<div class="phone-frame" id="captureArea">
+  
+  <!-- Màn hình Profile -->
+  <div class="profile-screen" id="profileScreen">
+    <div class="profile-cover" id="profileCover">
+      <div class="profile-back" onclick="toggleProfile(false)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </div>
+    </div>
+    <div class="profile-main">
+      <img src="https://ui-avatars.com" id="profileAvt" class="profile-avt">
+      <div class="profile-name" id="profileName">Đinh Hồ</div>
+      <div class="profile-bio" id="displayBio">Sống đơn giản cho đời thanh thản ✨</div>
+      <div class="profile-actions">
+        <div class="p-act-item" onclick="toggleProfile(false)">
+          <div class="p-act-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </div>
+          <span>Nhắn tin</span>
+        </div>
+        <div class="p-act-item">
+          <div class="p-act-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          </div>
+          <span>Gọi thoại</span>
+        </div>
+        <div class="p-act-item">
+          <div class="p-act-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="3" ry="3"></rect></svg>
+          </div>
+          <span>Gọi video</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-info-list">
+      <div class="p-info-row">
+        <span class="p-info-label">Giới tính</span>
+        <span class="p-info-val" contenteditable="true">Nam</span>
+      </div>
+      <div class="p-info-row">
+        <span class="p-info-label">Ngày sinh</span>
+        <span class="p-info-val" id="displayDob" contenteditable="true">15/08/2002</span>
+      </div>
+      <div class="p-info-row" style="border:none;">
+        <span class="p-info-label">Điện thoại</span>
+        <span class="p-info-val" contenteditable="true">098••••678</span>
+      </div>
+    </div>
+  </div>
+
+   <!-- Thanh tiêu đề Zalo -->
+  <div class="zalo-header">
+    <div class="header-left" onclick="toggleProfile(true)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <img id="headerAvatar" src="" alt="Avatar">
+      <div class="header-info">
+        <div class="header-name" id="displayName">Đinh Hồ</div>
+        <div class="header-status" id="displayStatus">Vừa mới truy cập</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+      </svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="23 7 16 12 23 17 23 7"></polygon>
+        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+      </svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" onclick="toggleProfile(true)" style="cursor:pointer;">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Nội dung tin nhắn -->
+  <div class="chat-body" id="chatBody">
+    <div class="time-divider">Hôm nay</div>
+  </div>
+
+  <!-- Thanh nhập tin nhắn -->
+  <div class="zalo-footer">
+    <span class="footer-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+        <line x1="9" y1="9" x2="9.01" y2="9"></line>
+        <line x1="15" y1="9" x2="15.01" y2="9"></line>
+      </svg>
+    </span>
+
+    <<input type="text" id="msgInput" placeholder="Tin nhắn" onkeydown="if(event.key==='Enter') sendMessage()">
+
+    <span class="footer-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="1"></circle>
+        <circle cx="19" cy="12" r="1"></circle>
+        <circle cx="5" cy="12" r="1"></circle>
+      </svg>
+    </span>
+
+    <label class="footer-icon" for="chatImgUpload" title="Gửi hình ảnh">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+        <polyline points="21 15 16 10 5 21"></polyline>
+      </svg>
+    </label>
+
+    <button type="button" class="send-btn" onclick="sendMessage()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#0068ff">
+        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  var STORAGE_KEY = 'zalo_simulator_data_v8';
+  var DEFAULT_CHAT = '<div class="time-divider">Hôm nay</div>';
+
+  /* Tạo avatar chữ SVG sắc nét, không bao giờ lỗi ảnh */
+  function makeSvgAvatar(name, bgHex) {
+    var parts = (name || 'U').trim().split(/\s+/);
+    var initials = parts.length > 1
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : (name || 'U').slice(0, 2).toUpperCase();
+    var svg = '<svg xmlns="http://w3.org" width="128" height="128">'
+      + '<rect width="128" height="128" fill="' + bgHex + '"/>'
+      + '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="48" font-weight="bold">'
+      + initials + '</text></svg>';
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  var appState = {
+    chatMode: '1v1',
+    isDark: true,
+    wallpaper: '',
+    currentSenderId: 'me',
+    activePartnerId: 'm1',
+    activeGroupId: 'g1',
+    groups: [
+      {
+        id: 'g1',
+        name: 'Hội Đi Ăn Đêm 🍜',
+        status: '3 thành viên',
+        avt: makeSvgAvatar('Ăn Đêm', '#0068ff'),
+        bio: 'Nhóm ăn uống, tụ tập cuối tuần 🍻',
+        cover: '',
+        memberIds: ['me', 'm1', 'm2'],
+        chatHtml: DEFAULT_CHAT
+      }
+    ],
+    accounts: [
+      { id: 'me', name: 'Mình (Tôi)', avt: makeSvgAvatar('Tôi', '#0068ff'), color: '#0068ff' },
+      {
+        id: 'm1',
+        name: 'Đinh Hồ',
+        avt: makeSvgAvatar('Đinh Hồ', '#e65100'),
+        color: '#e65100',
+        status: 'Vừa mới truy cập',
+        bio: 'Sống đơn giản cho đời thanh thản ✨',
+        dob: '15/08/2002',
+        cover: '',
+        chatHtml: DEFAULT_CHAT
+      },
+      {
+        id: 'm2',
+        name: 'Minh Anh',
+        avt: makeSvgAvatar('Minh Anh', '#2e7d32'),
+        color: '#2e7d32',
+        status: 'Đang hoạt động',
+        bio: 'Yêu màu hồng, ghét sự giả dối 🌸',
+        dob: '20/10/2003',
+        cover: '',
+        chatHtml: DEFAULT_CHAT
+      }
+    ]
+  };
+
+  function getActivePartner() {
+    return appState.accounts.find(function(a) { return a.id === appState.activePartnerId; }) || appState.accounts[1];
+  }
+
+  function getActiveGroup() {
+    var grp = appState.groups.find(function(g) { return g.id === appState.activeGroupId; }) || appState.groups[0];
+    if (grp && !Array.isArray(grp.memberIds)) {
+      grp.memberIds = ['me'];
+    }
+    return grp;
+  }
+
+  function saveCurrentRoomHtml() {
+    var currentHtml = document.getElementById('chatBody').innerHTML;
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) grp.chatHtml = currentHtml;
+    } else {
+      var partner = getActivePartner();
+      if (partner) partner.chatHtml = currentHtml;
+    }
+  }
+
+  function saveState() {
+    try {
+      saveCurrentRoomHtml();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      var badge = document.getElementById('saveBadge');
+      if (badge) {
+        badge.innerText = '✓ Đã lưu riêng';
+        setTimeout(function() { badge.innerText = '✓ Đã lưu tự động'; }, 1000);
+      }
+    } catch (e) {
+      console.warn('Bộ nhớ đầy:', e);
+    }
+  }
+
+  function loadState() {
+    try {
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        for (var key in parsed) {
+          appState[key] = parsed[key];
+        }
+      }
+    } catch (e) {}
+    applyThemeAndWallpaper();
+    setChatMode(appState.chatMode, true);
+  }
+
+  /* GIAO DIỆN NGÀY/ĐÊM & HÌNH NỀN */
+      // Tự động sửa link avatar cũ bị thiếu https://
+    appState.groups.forEach(function(g) {
+      if (!g.avt || g.avt.indexOf('ui-avatars.com') === 0) g.avt = makeSvgAvatar(g.name, '#0068ff');
+    });
+    appState.accounts.forEach(function(a) {
+      if (!a.avt || a.avt.indexOf('ui-avatars.com') === 0) a.avt = makeSvgAvatar(a.name, a.color || '#2e7d32');
+    });
+  /* LẤY ẢNH NỀN RIÊNG CỦA TỪNG NGƯỜI (1-1) HOẶC TỪNG NHÓM */
+   function getCurrentRoomWallpaper() {
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      return (grp && grp.wallpaper) ? grp.wallpaper : '';
+    } else {
+      var partner = getActivePartner();
+      return (partner && partner.wallpaper) ? partner.wallpaper : '';
+    }
+  }
+  function toggleChatTheme() {
+    appState.isDark = !appState.isDark;
+    applyThemeAndWallpaper();
+    saveState();
+  }
+
+  function applyThemeAndWallpaper() {
+    var phone = document.getElementById('captureArea');
+    var chatBody = document.getElementById('chatBody');
+    var btnTheme = document.getElementById('btnToggleTheme');
+
+    if (phone) {
+      phone.classList.toggle('dark-mode', !!appState.isDark);
+    }
+    if (btnTheme) {
+      btnTheme.innerHTML = appState.isDark ? '☀️ Giao diện: Đêm' : '🌙 Giao diện: Ngày';
+    }
+    if (chatBody) {
+      var currentWp = getCurrentRoomWallpaper();
+      if (currentWp) {
+        chatBody.classList.add('has-wallpaper');
+        chatBody.style.setProperty('background-image', "url('" + currentWp + "')", 'important');
+      } else {
+        chatBody.classList.remove('has-wallpaper');
+        chatBody.style.removeProperty('background-image');
+      }
+    }
+  }
+
+  function resetChatWallpaper() {
+    appState.wallpaper = '';
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) grp.wallpaper = '';
+    } else {
+      var partner = getActivePartner();
+      if (partner) partner.wallpaper = '';
+    }
+    applyThemeAndWallpaper();
+    saveState();
+  }
+
+    function resetChatWallpaper() {
+    appState.wallpaper = '';
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) grp.wallpaper = '';
+    } else {
+      var partner = getActivePartner();
+      if (partner) partner.wallpaper = '';
+    }
+    var chatBody = document.getElementById('chatBody');
+    if (chatBody) {
+      chatBody.classList.remove('has-wallpaper');
+      chatBody.style.backgroundImage = 'none';
+    }
+    saveState();
+  }
+
+  function setChatMode(mode, skipSave) {
+    if (!skipSave) saveCurrentRoomHtml();
+    appState.chatMode = mode;
+    document.getElementById('mode11').classList.toggle('active', mode === '1v1');
+    document.getElementById('modeGroup').classList.toggle('active', mode === 'group');
+
+    document.getElementById('groupSettingsBox').style.display = mode === 'group' ? 'flex' : 'none';
+    document.getElementById('singleStatusBox').style.display = mode === '1v1' ? 'flex' : 'none';
+
+    var newMemNameEl = document.getElementById('newMemName');
+    if (newMemNameEl && newMemNameEl.parentElement) {
+      newMemNameEl.parentElement.style.display = mode === 'group' ? 'none' : 'flex';
+    }
+
+    document.getElementById('lblAccountList').innerText = mode === 'group'
+      ? 'Thành viên trong nhóm này (Bấm chọn vai nhắn)'
+      : 'Danh sách tài khoản 1-1 (Kho acc dùng chung)';
+
+    if (mode === 'group') {
+      var grp = getActiveGroup();
+      if (grp && grp.memberIds.indexOf(appState.currentSenderId) === -1) {
+        appState.currentSenderId = grp.memberIds[0] || 'me';
+      }
+    }
+
+    loadActiveRoomUI();
+    renderGroupList();
+    renderAccountList();
+    if (!skipSave) saveState();
+  }
+
+  function loadActiveRoomUI() {
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) {
+        document.getElementById('inputGroupName').value = grp.name;
+        document.getElementById('inputGroupStatus').value = grp.status;
+        document.getElementById('displayName').innerText = grp.name;
+        document.getElementById('displayStatus').innerText = grp.status;
+        document.getElementById('headerAvatar').src = grp.avt;
+        document.getElementById('profileName').innerText = grp.name;
+        document.getElementById('profileAvt').src = grp.avt;
+
+        document.getElementById('profBio').value = grp.bio || '';
+        document.getElementById('displayBio').innerText = grp.bio || '';
+        document.getElementById('profileCover').style.backgroundImage = grp.cover ? "url('" + grp.cover + "')" : '';
+        document.getElementById('chatBody').innerHTML = grp.chatHtml || DEFAULT_CHAT;
+      }
+    } else {
+      var partner = getActivePartner();
+      if (partner) {
+        document.getElementById('displayName').innerText = partner.name;
+        document.getElementById('headerAvatar').src = partner.avt;
+        document.getElementById('profileName').innerText = partner.name;
+        document.getElementById('profileAvt').src = partner.avt;
+
+        document.getElementById('inputSingleStatus').value = partner.status || 'Vừa mới truy cập';
+        document.getElementById('displayStatus').innerText = partner.status || 'Vừa mới truy cập';
+        document.getElementById('profBio').value = partner.bio || '';
+        document.getElementById('profDob').value = partner.dob || '';
+        document.getElementById('displayBio').innerText = partner.bio || '';
+        document.getElementById('displayDob').innerText = partner.dob || '';
+        document.getElementById('profileCover').style.backgroundImage = partner.cover ? "url('" + partner.cover + "')" : '';
+        document.getElementById('chatBody').innerHTML = partner.chatHtml || DEFAULT_CHAT;
+      }
+    }
+    applyThemeAndWallpaper();
+    var chatBody = document.getElementById('chatBody');
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  /* QUẢN LÝ NHIỀU NHÓM & THÀNH VIÊN */
+  function renderGroupList() {
+    var list = document.getElementById('groupList');
+    if (!list) return;
+    list.innerHTML = '';
+    for (var i = 0; i < appState.groups.length; i++) {
+      var grp = appState.groups[i];
+      var isSelected = appState.activeGroupId === grp.id;
+      var div = document.createElement('div');
+      div.className = 'group-item ' + (isSelected ? 'selected' : '');
+
+      var delBtn = appState.groups.length > 1
+        ? '<span style="color:#ff6b6b;cursor:pointer;padding:0 4px;" title="Xóa nhóm" onclick="removeGroup(\'' + grp.id + '\')">✕</span>'
+        : '';
+
+      div.innerHTML = '<div class="group-info" onclick="selectGroup(\'' + grp.id + '\')"><img src="' + grp.avt + '"><span style="color:#fff;font-size:13px;">' + escapeHtml(grp.name) + '</span></div>' + delBtn;
+      list.appendChild(div);
+    }
+  }
+
+  function selectGroup(id) {
+    saveCurrentRoomHtml();
+    appState.activeGroupId = id;
+    var grp = getActiveGroup();
+    if (grp && grp.memberIds.indexOf(appState.currentSenderId) === -1) {
+      appState.currentSenderId = grp.memberIds[0] || 'me';
+    }
+    loadActiveRoomUI();
+    renderGroupList();
+    renderAccountList();
+    saveState();
+  }
+
+  function createNewGroup() {
+    var nameInput = document.getElementById('newGroupName');
+    var fileInput = document.getElementById('newGroupAvt');
+    var name = nameInput.value.trim();
+    if (!name) {
+      alert('Bạn nhập tên nhóm mới trước nhé!');
+      return;
+    }
+
+    saveCurrentRoomHtml();
+    var colors = ['#0068ff', '#d97706', '#7c3aed', '#db2777', '#059669'];
+    var randomColor = colors[Math.floor(Math.random() * colors.length)];
+    var newId = 'g' + Date.now();
+
+    function finishCreateGroup(avtUrl) {
+      appState.groups.push({
+        id: newId,
+        name: name,
+        status: '1 thành viên',
+        avt: avtUrl,
+        bio: 'Chào mừng đến với ' + name + ' 🎉',
+        cover: '',
+        memberIds: ['me'],
+        chatHtml: DEFAULT_CHAT
+      });
+      appState.activeGroupId = newId;
+      appState.currentSenderId = 'me';
+      nameInput.value = '';
+      fileInput.value = '';
+      loadActiveRoomUI();
+      renderGroupList();
+      renderAccountList();
+      saveState();
+    }
+
+    if (fileInput.files && fileInput.files[0]) {
+      compressAndSaveImage(fileInput.files[0], 300, finishCreateGroup);
+    } else {
+      finishCreateGroup(makeSvgAvatar(name, randomColor));
+    }
+  }
+
+  function removeGroup(id) {
+    appState.groups = appState.groups.filter(function(g) { return g.id !== id; });
+    if (appState.activeGroupId === id) {
+      appState.activeGroupId = appState.groups[0].id;
+    }
+    loadActiveRoomUI();
+    renderGroupList();
+    renderAccountList();
+    saveState();
+  }
+
+  function addMemberToActiveGroup() {
+    var selectEl = document.getElementById('selectAddGroupMember');
+    if (!selectEl || !selectEl.value) return;
+    var accId = selectEl.value;
+    var grp = getActiveGroup();
+    if (grp && grp.memberIds.indexOf(accId) === -1) {
+      grp.memberIds.push(accId);
+      grp.status = grp.memberIds.length + ' thành viên';
+      updateGroupMemberCountUI(grp);
+      renderAccountList();
+      saveState();
+    }
+  }
+
+  function removeMemberFromActiveGroup(accId) {
+    var grp = getActiveGroup();
+    if (!grp) return;
+    if (grp.memberIds.length <= 1) {
+      alert('Nhóm phải có ít nhất 1 thành viên!');
+      return;
+    }
+    grp.memberIds = grp.memberIds.filter(function(id) { return id !== accId; });
+    grp.status = grp.memberIds.length + ' thành viên';
+    if (appState.currentSenderId === accId) {
+      appState.currentSenderId = grp.memberIds[0];
+    }
+    updateGroupMemberCountUI(grp);
+    renderAccountList();
+    saveState();
+  }
+
+  function updateGroupMemberCountUI(grp) {
+    document.getElementById('inputGroupStatus').value = grp.status;
+    if (appState.chatMode === 'group') {
+      document.getElementById('displayStatus').innerText = grp.status;
+    }
+  }
+
+  function updateGroupInfo() {
+    var grp = getActiveGroup();
+    if (!grp) return;
+    grp.name = document.getElementById('inputGroupName').value || 'Nhóm Chat';
+    grp.status = document.getElementById('inputGroupStatus').value;
+    if (appState.chatMode === 'group') {
+      document.getElementById('displayName').innerText = grp.name;
+      document.getElementById('displayStatus').innerText = grp.status;
+      document.getElementById('profileName').innerText = grp.name;
+    }
+    renderGroupList();
+    saveState();
+  }
+
+  function uploadGroupAvatar(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    compressAndSaveImage(file, 300, function(dataUrl) {
+      var grp = getActiveGroup();
+      if (grp) grp.avt = dataUrl;
+      loadActiveRoomUI();
+      renderGroupList();
+      saveState();
+    });
+  }
+
+  /* DANH SÁCH TÀI KHOẢN */
+  function renderAccountList() {
+    var list = document.getElementById('memberList');
+    list.innerHTML = '';
+
+    var visibleAccounts = appState.accounts;
+    var activeGrp = null;
+
+    if (appState.chatMode === 'group') {
+      activeGrp = getActiveGroup();
+      visibleAccounts = appState.accounts.filter(function(acc) {
+        return activeGrp.memberIds.indexOf(acc.id) !== -1;
+      });
+    }
+
+    for (var i = 0; i < visibleAccounts.length; i++) {
+      var acc = visibleAccounts[i];
+      var isSending = appState.currentSenderId === acc.id;
+      var isPartner = (appState.chatMode === '1v1' && appState.activePartnerId === acc.id);
+
+      var div = document.createElement('div');
+      div.className = 'member-item ' + (isSending ? 'selected' : '');
+
+      var imgHtml = '<img src="' + acc.avt + '">';
+      var tagHtml = isPartner ? '<span style="font-size:11px;color:#4599ff;"> (Đang mở chat)</span>' : '';
+
+       var actionBtns = '';
+      if (appState.chatMode === 'group') {
+        if (activeGrp.memberIds.length > 1) {
+          actionBtns += '<span style="color:#ff6b6b;cursor:pointer;padding:0 4px;font-size:12px;" title="Gỡ khỏi nhóm (không mất acc bên 1-1)" onclick="removeMemberFromActiveGroup(\'' + acc.id + '\')">✕</span>';
+        }
+      } else {
+        actionBtns += '<span style="cursor:pointer;padding:0 4px;font-size:13px;" title="Sửa tên" onclick="renameAccount(\'' + acc.id + '\')">✏️</span>';
+        if (acc.id !== 'me') {
+          actionBtns += '<span style="cursor:pointer;padding:0 4px;" title="Đổi ảnh đại diện" onclick="triggerChangeAvt(\'' + acc.id + '\')">🖼️</span>';
+          if (appState.accounts.length > 2) {
+            actionBtns += '<span style="color:#ff6b6b;cursor:pointer;padding:0 4px;" title="Xóa tài khoản vĩnh viễn" onclick="removeAccount(\'' + acc.id + '\')">✕</span>';
+          }
+        }
+      }
+
+      var nameColor = acc.id === 'me' ? '#4599ff' : '#fff';
+      div.innerHTML = '<div class="member-info" onclick="selectAccount(\'' + acc.id + '\')">' + imgHtml + '<span style="color:' + nameColor + ';font-size:13px;">' + escapeHtml(acc.name) + tagHtml + '</span></div><div style="display:flex;align-items:center;">' + actionBtns + '</div>';
+      list.appendChild(div);
+    }
+
+    if (appState.chatMode === 'group' && activeGrp) {
+      var outsideAccounts = appState.accounts.filter(function(acc) {
+        return activeGrp.memberIds.indexOf(acc.id) === -1;
+      });
+
+      var mgrBox = document.createElement('div');
+      mgrBox.className = 'group-member-manager';
+
+      if (outsideAccounts.length > 0) {
+        var optionsHtml = outsideAccounts.map(function(acc) {
+          return '<option value="' + acc.id + '">' + escapeHtml(acc.name) + '</option>';
+        }).join('');
+        mgrBox.innerHTML = '<span style="font-size:11px;color:#9ca3af;">Chọn acc bên 1-1 để thêm vào nhóm:</span><div class="add-member-row"><select id="selectAddGroupMember">' + optionsHtml + '</select><button type="button" onclick="addMemberToActiveGroup()">+ Thêm</button></div>';
+      } else {
+        mgrBox.innerHTML = '<span style="font-size:11px;color:#9ca3af;text-align:center;">Tất cả acc bên 1-1 đều đã có mặt trong nhóm này</span>';
+      }
+      list.appendChild(mgrBox);
+    }
+  }
+
+  function selectAccount(id) {
+    saveCurrentRoomHtml();
+    appState.currentSenderId = id;
+    if (appState.chatMode === '1v1' && id !== 'me' && appState.activePartnerId !== id) {
+      appState.activePartnerId = id;
+      loadActiveRoomUI();
+    }
+    renderAccountList();
+    saveState();
+    document.getElementById('msgInput').focus();
+  }
+  function renameAccount(id) {
+    var target = appState.accounts.find(function(a) { return a.id === id; });
+    if (!target) return;
+    var newName = prompt('Nhập tên mới cho tài khoản:', target.name);
+    if (newName !== null && newName.trim() !== '') {
+      target.name = newName.trim();
+      if (target.avt && target.avt.indexOf('data:image/svg+xml') === 0) {
+        target.avt = makeSvgAvatar(target.name, target.color || '#0068ff');
+      }
+      loadActiveRoomUI();
+      renderAccountList();
+      saveState();
+    }
+  }
+
+  var editingAvtAccountId = null;
+
+  function triggerChangeAvt(id) {
+    editingAvtAccountId = id;
+    var picker = document.getElementById('quickAvtPicker');
+    if (!picker) {
+      picker = document.createElement('input');
+      picker.type = 'file';
+      picker.id = 'quickAvtPicker';
+      picker.accept = 'image/*';
+      picker.style.display = 'none';
+      picker.onchange = function(e) {
+        var file = e.target.files[0];
+        if (!file || !editingAvtAccountId) return;
+        compressAndSaveImage(file, 300, function(dataUrl) {
+          var target = appState.accounts.find(function(a) { return a.id === editingAvtAccountId; });
+          if (target) {
+            target.avt = dataUrl;
+            loadActiveRoomUI();
+            renderAccountList();
+            saveState();
+          }
+          picker.value = '';
+        });
+      };
+      document.body.appendChild(picker);
+    }
+    picker.click();
+  }
+
+  function compressAndSaveImage(file, maxW, callback) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var canvas = document.createElement('canvas');
+        var scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addAccount() {
+    var nameInput = document.getElementById('newMemName');
+    var fileInput = document.getElementById('newMemAvt');
+    var name = nameInput.value.trim();
+    if (!name) {
+      alert('Bạn nhập tên tài khoản trước nhé!');
+      return;
+    }
+
+    saveCurrentRoomHtml();
+    var colors = ['#d97706', '#7c3aed', '#db2777', '#059669', '#2563eb'];
+    var randomColor = colors[Math.floor(Math.random() * colors.length)];
+    var newId = 'm' + Date.now();
+
+    function finishAdd(avtUrl) {
+      appState.accounts.push({
+        id: newId,
+        name: name,
+        avt: avtUrl,
+        color: randomColor,
+        status: 'Vừa mới truy cập',
+        bio: 'Xin chào, mình là ' + name + ' ✨',
+        dob: '01/01/2000',
+        cover: '',
+        chatHtml: DEFAULT_CHAT
+      });
+
+      appState.currentSenderId = newId;
+      appState.activePartnerId = newId;
+      nameInput.value = '';
+      fileInput.value = '';
+
+      loadActiveRoomUI();
+      renderAccountList();
+      saveState();
+    }
+
+    if (fileInput.files && fileInput.files[0]) {
+      compressAndSaveImage(fileInput.files[0], 300, finishAdd);
+    } else {
+      finishAdd(makeSvgAvatar(name, randomColor));
+    }
+  }
+
+  function removeAccount(id) {
+    appState.accounts = appState.accounts.filter(function(a) { return a.id !== id; });
+    appState.groups.forEach(function(g) {
+      if (Array.isArray(g.memberIds)) {
+        g.memberIds = g.memberIds.filter(function(mId) { return mId !== id; });
+      }
+    });
+    if (appState.currentSenderId === id) appState.currentSenderId = 'me';
+    if (appState.activePartnerId === id) appState.activePartnerId = appState.accounts[1].id;
+
+    loadActiveRoomUI();
+    renderAccountList();
+    saveState();
+  }
+
+  function updateSingleStatus() {
+    var val = document.getElementById('inputSingleStatus').value;
+    var partner = getActivePartner();
+    if (partner) partner.status = val;
+    if (appState.chatMode === '1v1') {
+      document.getElementById('displayStatus').innerText = val;
+    }
+    saveState();
+  }
+
+  /* TIN NHẮN, THẢ EMOJI & AVATAR ĐÃ XEM */
+    function getCurrentTime() {
+    var customInput = document.getElementById('customMsgTime');
+    if (customInput && customInput.value.trim() !== '') {
+      return customInput.value.trim();
+    }
+    var now = new Date();
+    var h = now.getHours().toString().padStart(2, '0');
+    var m = now.getMinutes().toString().padStart(2, '0');
+    return h + ':' + m;
+  }
+
+  function editMsgTime(timeEl) {
+    var oldTime = timeEl.innerText;
+    var newTime = prompt('Nhập thời gian hiển thị cho tin nhắn này:', oldTime);
+    if (newTime !== null && newTime.trim() !== '') {
+      timeEl.innerText = newTime.trim();
+      saveState();
+    }
+  }
+
+  function appendMessageBubble(innerContent, isImage, isPlainText) {
+    var chatBody = document.getElementById('chatBody');
+
+    var oldSeen = chatBody.querySelectorAll('.seen-avatar-wrap, .status-badge');
+    for (var i = 0; i < oldSeen.length; i++) {
+      oldSeen[i].remove();
+    }
+
+    var isMe = appState.currentSenderId === 'me';
+    var row = document.createElement('div');
+    row.className = 'msg-row ' + (isMe ? 'me' : 'them');
+
+    var avatarHtml = '';
+    var senderTag = '';
+
+    if (!isMe) {
+      var sender = appState.accounts.find(function(a) { return a.id === appState.currentSenderId; }) || getActivePartner();
+      avatarHtml = '<img src="' + sender.avt + '" class="msg-avatar">';
+      if (appState.chatMode === 'group') {
+        senderTag = '<div class="sender-name">' + escapeHtml(sender.name) + '</div>';
+      }
+    }
+
+    var emojis = ['❤️', '👍', '😆', '😮', '😢', '😡'];
+    var emojiBarHtml = '<div class="emoji-bar">' + emojis.map(function(em) {
+      return '<span class="emoji-btn" onclick="reactMsg(this, \'' + em + '\')">' + em + '</span>';
+    }).join('') + '</div>';
+
+    var editBtnHtml = isPlainText ? '<button type="button" onclick="editMsg(this)">Sửa</button>' : '';
+    var actionsHtml = '<div class="msg-actions">' + emojiBarHtml + '<div class="action-text-row">' + editBtnHtml + '<button type="button" onclick="recallMsg(this)">Thu hồi</button><button type="button" class="del" onclick="deleteMsg(this)">Xóa</button></div></div>';
+
+    var bubbleClass = isImage ? 'bubble img-bubble' : 'bubble';
+    var contentWrapped = '<div class="msg-body-content">' + innerContent + '</div>';
+    var timeHtml = '<span class="msg-time" title="Bấm để sửa giờ" onclick="editMsgTime(this)">' + getCurrentTime() + '</span>';
+
+    row.innerHTML = actionsHtml + avatarHtml +
+      '<div class="msg-content-col">' +
+        senderTag +
+        '<div class="bubble-time-wrap">' +
+          '<div class="' + bubbleClass + '">' + contentWrapped + '</div>' +
+          timeHtml +
+        '</div>' +
+      '</div>';
+
+    chatBody.appendChild(row);
+
+    if (isMe) {
+      var seenWrap = document.createElement('div');
+      seenWrap.className = 'seen-avatar-wrap';
+      if (appState.chatMode === 'group') {
+        var grp = getActiveGroup();
+        var viewers = appState.accounts.filter(function(a) {
+          return a.id !== 'me' && grp.memberIds.indexOf(a.id) !== -1;
+        }).slice(0, 3);
+        seenWrap.innerHTML = viewers.map(function(v) {
+          return '<img src="' + v.avt + '" title="' + escapeHtml(v.name) + ' đã xem">';
+        }).join('');
+      } else {
+        var partner = getActivePartner();
+        if (partner) {
+          seenWrap.innerHTML = '<img src="' + partner.avt + '" title="' + escapeHtml(partner.name) + ' đã xem">';
+        }
+      }
+      chatBody.appendChild(seenWrap);
+    }
+
+    chatBody.scrollTop = chatBody.scrollHeight;
+    saveState();
+  }
+  function reactMsg(el, emoji) {
+    var row = el.closest('.msg-row');
+    var bubble = row.querySelector('.bubble');
+    if (!bubble) return;
+    var badge = bubble.querySelector('.reaction-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'reaction-badge';
+      badge.title = 'Bấm để gỡ cảm xúc';
+      badge.onclick = function() {
+        badge.remove();
+        saveState();
+      };
+      bubble.appendChild(badge);
+    }
+    badge.innerText = emoji;
+    saveState();
+  }
+
+  function editMsg(btn) {
+    var row = btn.closest('.msg-row');
+    var contentEl = row.querySelector('.msg-body-content');
+    if (!contentEl) return;
+    var oldText = contentEl.innerText;
+    var newText = prompt('Nhập nội dung tin nhắn mới:', oldText);
+    if (newText !== null && newText.trim() !== '') {
+      contentEl.innerHTML = escapeHtml(newText.trim());
+      saveState();
+    }
+  }
+
+  function recallMsg(btn) {
+    var row = btn.closest('.msg-row');
+    var bubble = row.querySelector('.bubble');
+    var contentEl = row.querySelector('.msg-body-content');
+    if (bubble) bubble.classList.remove('img-bubble');
+    if (contentEl) {
+      contentEl.innerHTML = '<span style="color:#888;font-style:italic;">Tin nhắn đã được thu hồi</span>';
+    }
+    var badge = bubble ? bubble.querySelector('.reaction-badge') : null;
+    if (badge) badge.remove();
+    var editBtn = row.querySelector('button[onclick^="editMsg"]');
+    if (editBtn) editBtn.remove();
+    saveState();
+  }
+
+  function deleteMsg(btn) {
+    var row = btn.closest('.msg-row');
+    if (row) {
+      var nextEl = row.nextElementSibling;
+      if (nextEl && (nextEl.classList.contains('seen-avatar-wrap') || nextEl.classList.contains('status-badge'))) {
+        nextEl.remove();
+      }
+      row.remove();
+      saveState();
+    }
+  }
+  function sendFromPanel() {
+    var input = document.getElementById('panelMsgInput');
+    var text = input ? input.value.trim() : '';
+    if (!text) return;
+    appendMessageBubble(escapeHtml(text), false, true);
+    input.value = '';
+    input.focus();
+  }
+  function sendMessage() {
+    var input = document.getElementById('msgInput');
+    var text = input.value.trim();
+    if (!text) return;
+    appendMessageBubble(escapeHtml(text), false, true);
+    input.value = '';
+  }
+
+  function sendChatImage(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    compressAndSaveImage(file, 700, function(dataUrl) {
+      var imgHtml = '<img src="' + dataUrl + '">';
+      appendMessageBubble(imgHtml, true, false);
+      event.target.value = '';
+    });
+  }
+
+  function sendCallMessage() {
+    var type = document.getElementById('callType').value;
+    var dur = document.getElementById('callDuration').value || '02:15';
+    var isMissed = type.indexOf('miss') !== -1;
+    var isVideo = type.indexOf('video') !== -1;
+
+    var title = isMissed
+      ? (isVideo ? 'Cuộc gọi video nhỡ' : 'Cuộc gọi thoại nhỡ')
+      : (isVideo ? 'Cuộc gọi video' : 'Cuộc gọi thoại');
+    var sub = isMissed ? 'Bấm để gọi lại' : dur;
+
+    var iconSvg = isVideo
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
+
+    var circleClass = isMissed ? 'missed' : 'normal';
+    var textClass = isMissed ? 'missed-text' : '';
+
+    var html = '<div class="call-box"><div class="call-top"><div class="call-icon-circle ' + circleClass + '">' + iconSvg + '</div><div><div class="call-title ' + textClass + '">' + title + '</div><div class="call-sub">' + escapeHtml(sub) + '</div></div></div><div class="call-divider"></div><div class="call-action">GỌI LẠI</div></div>';
+    appendMessageBubble(html, false, false);
+  }
+
+  /* HÀM CẮT ẢNH TRÒN CHUẨN TỈ LỆ GỐC (KHÔNG BAO GIỜ BỊ MÉO/NÉN) */
+  function drawImageCoverCircle(ctx, img, cx, cy, radius) {
+    if (!img || !img.complete || !img.naturalWidth) return;
+    var iw = img.naturalWidth;
+    var ih = img.naturalHeight;
+    var size = Math.min(iw, ih);
+    var sx = (iw - size) / 2;
+    var sy = (ih - size) / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(img, sx, sy, size, size, cx - radius, cy - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+
+  /* XUẤT ẢNH ĐOẠN CHAT VỀ MÁY (ĐẦY ĐỦ TIN NHẮN CỦA MÌNH, ẢNH CHAT, CUỘC GỌI & FONT ĐẬM) */
+    /* XUẤT ẢNH ĐOẠN CHAT VỀ MÁY (CÓ ẢNH NỀN & CHỐNG TREO 100%) */
+  function downloadChatImage() {
+    var target = document.getElementById('captureArea');
+    var chatBody = document.getElementById('chatBody');
+    if (!target || !chatBody) return;
+
+    var btn = document.querySelector('.btn-save-img');
+    var oldText = btn ? btn.innerHTML : '📥 Lưu ảnh đoạn chat về máy';
+    if (btn) btn.innerHTML = '⏳ Đang xuất ảnh...';
+
+    try {
+      var isDark = target.classList.contains('dark-mode');
+      var W = target.offsetWidth || 380;
+      var headerH = 58;
+      var footerH = 48;
+      var contentH = Math.max(chatBody.clientHeight, chatBody.scrollHeight);
+      var H = headerH + contentH + footerH;
+      var scale = 2;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // 1. Tô màu nền mặc định trước
+      ctx.fillStyle = isDark ? '#141518' : '#e2e9f1';
+      ctx.fillRect(0, 0, W, H);
+
+      function renderRestAndExport() {
+        // 2. Vẽ thanh tiêu đề Header
+        ctx.fillStyle = isDark ? '#1c1e22' : '#0084ff';
+        ctx.fillRect(0, 0, W, headerH);
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(22, 22);
+        ctx.lineTo(15, 29);
+        ctx.lineTo(22, 36);
+        ctx.stroke();
+
+        var headerAvt = document.getElementById('headerAvatar');
+        drawImageCoverCircle(ctx, headerAvt, 51, 29, 18);
+
+        var roomName = document.getElementById('displayName').innerText || 'Zalo';
+        var roomStatus = document.getElementById('displayStatus').innerText || '';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px Arial, sans-serif';
+        ctx.fillText(roomName, 78, 26);
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = '11px Arial, sans-serif';
+        ctx.fillText(roomStatus, 78, 43);
+
+        // 3. Duyệt và vẽ TẤT CẢ tin nhắn từ trên xuống dưới
+        var bodyRect = chatBody.getBoundingClientRect();
+        var scrollOffset = chatBody.scrollTop;
+        var items = chatBody.children;
+
+        for (var i = 0; i < items.length; i++) {
+          var el = items[i];
+          var r = el.getBoundingClientRect();
+          var topY = (r.top - bodyRect.top) + scrollOffset + headerH;
+
+          if (el.classList.contains('time-divider')) {
+            var txt = el.innerText;
+            ctx.font = '600 11px Arial, sans-serif';
+            var tw = ctx.measureText(txt).width + 22;
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            roundRect(ctx, (W - tw) / 2, topY, tw, 20, 10);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(txt, (W - tw) / 2 + 11, topY + 14);
+          } else if (el.classList.contains('seen-avatar-wrap')) {
+            var seenImgs = el.querySelectorAll('img');
+            for (var s = 0; s < seenImgs.length; s++) {
+              var sr = seenImgs[s].getBoundingClientRect();
+              var sx = (sr.left - bodyRect.left) + sr.width / 2;
+              var sy = (sr.top - bodyRect.top) + scrollOffset + headerH + sr.height / 2;
+              drawImageCoverCircle(ctx, seenImgs[s], sx, sy, sr.width / 2);
+            }
+          } else if (el.classList.contains('msg-row')) {
+            var isMe = el.classList.contains('me');
+
+            var msgAvt = el.querySelector('.msg-avatar');
+            if (msgAvt) {
+              var ar = msgAvt.getBoundingClientRect();
+              drawImageCoverCircle(ctx, msgAvt, (ar.left - bodyRect.left) + 14, (ar.top - bodyRect.top) + scrollOffset + headerH + 14, 14);
+            }
+
+            var bubble = el.querySelector('.bubble');
+            if (!bubble) continue;
+            var br = bubble.getBoundingClientRect();
+            var bx = br.left - bodyRect.left;
+            var by = (br.top - bodyRect.top) + scrollOffset + headerH;
+            var bw = br.width;
+            var bh = br.height;
+
+            var isImgBubble = bubble.classList.contains('img-bubble');
+            var chatImg = bubble.querySelector('.msg-body-content img');
+
+            if (isImgBubble && chatImg && chatImg.complete && chatImg.naturalWidth > 0) {
+              ctx.save();
+              roundRect(ctx, bx, by, bw, bh, 14);
+              ctx.clip();
+              ctx.drawImage(chatImg, bx, by, bw, bh);
+              ctx.restore();
+            } else {
+              var contentEl = bubble.querySelector('.msg-body-content');
+              var msgText = contentEl ? contentEl.innerText : '';
+              var senderNameEl = el.querySelector('.sender-name');
+
+                  var fontStyle = '700 15px Arial, sans-serif';
+              var lineH = 20;
+              var padX = 14;
+              var padTop = senderNameEl ? 28 : 9;
+              var padBottom = 9;
+
+              ctx.font = fontStyle;
+                            ctx.font = fontStyle;
+              var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 10);
+              var realBh = bh;
+
+              if (isMe) {
+                ctx.fillStyle = isDark ? '#20374c' : '#e5efff';
+              } else {
+                ctx.fillStyle = isDark ? '#26282c' : '#ffffff';
+              }
+              roundRect(ctx, bx, by, bw, realBh, 16);
+              ctx.fill();
+
+              if (senderNameEl) {
+                ctx.fillStyle = isDark ? '#9ca3af' : '#526071';
+                ctx.font = '600 12px Arial, sans-serif';
+                ctx.fillText(senderNameEl.innerText, bx + padX, by + 18);
+              }
+
+              ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
+              ctx.font = fontStyle;
+              for (var ln = 0; ln < linesArr.length; ln++) {
+                ctx.fillText(linesArr[ln], bx + padX, by + padTop + 14 + ln * lineH);
+              }
+            }
+            // Vẽ giờ nhắn nằm ở bên ngoài cạnh bong bóng
+            var timeEl = el.querySelector('.msg-time');
+            if (timeEl) {
+              var tr = timeEl.getBoundingClientRect();
+              ctx.fillStyle = isDark ? '#d1d5db' : '#4b5563';
+              ctx.font = '600 11px Arial, sans-serif';
+              ctx.fillText(timeEl.innerText, tr.left - bodyRect.left, (tr.top - bodyRect.top) + scrollOffset + headerH + 11);
+            }
+
+            // Vẽ huy hiệu Emoji nếu có thả cảm xúc
+            var reactEl = bubble.querySelector('.reaction-badge');
+            if (reactEl) {
+              ctx.fillStyle = isDark ? '#2b2e34' : '#ffffff';
+              roundRect(ctx, bx + bw - 26, by + bh - 10, 22, 18, 9);
+              ctx.fill();
+              ctx.font = '12px Arial, sans-serif';
+              ctx.fillText(reactEl.innerText, bx + bw - 22, by + bh + 3);
+            }
+          }
+        }
+
+        // 4. Vẽ thanh nhập liệu Footer ở đáy
+        ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
+        ctx.fillRect(0, H - footerH, W, footerH);
+        ctx.fillStyle = '#888888';
+        ctx.font = '14px Arial, sans-serif';
+        ctx.fillText('Tin nhắn', 45, H - 19);
+
+        // 5. Tải file PNG về máy
+        var link = document.createElement('a');
+        var cleanName = roomName.trim().replace(/\s+/g, '_');
+        link.download = 'Zalo_' + cleanName + '_' + Date.now() + '.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        if (btn) btn.innerHTML = oldText;
+      }
+
+      // Vẽ ảnh nền tức thì không chờ đợi (chống treo 100%)
+      var currentWp = getCurrentRoomWallpaper();
+      if (currentWp) {
+        var bgImg = new Image();
+        var isDone = false;
+
+        function drawBgAndFinish(hasImg) {
+          if (isDone) return;
+          isDone = true;
+          if (hasImg && bgImg.naturalWidth > 0) {
+            var areaX = 0;
+            var areaY = headerH;
+            var areaW = W;
+            var areaH = H - headerH - footerH;
+
+            var imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+            var areaRatio = areaW / areaH;
+            var drawW, drawH, offsetX, offsetY;
+
+            if (imgRatio > areaRatio) {
+              drawH = areaH;
+              drawW = areaH * imgRatio;
+              offsetX = areaX - (drawW - areaW) / 2;
+              offsetY = areaY;
+            } else {
+              drawW = areaW;
+              drawH = areaW / imgRatio;
+              offsetX = areaX;
+              offsetY = areaY - (drawH - areaH) / 2;
+            }
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(areaX, areaY, areaW, areaH);
+            ctx.clip();
+            ctx.drawImage(bgImg, offsetX, offsetY, drawW, drawH);
+            ctx.restore();
+          }
+          renderRestAndExport();
+        }
+
+        bgImg.onload = function() { drawBgAndFinish(true); };
+        bgImg.onerror = function() { drawBgAndFinish(false); };
+                bgImg.src = currentWp;
+
+        if (bgImg.complete && bgImg.naturalWidth > 0) {
+          drawBgAndFinish(true);
+        } else {
+          setTimeout(function() { drawBgAndFinish(false); }, 400);
+        }
+      } else {
+        renderRestAndExport();
+      }
+    } catch (err) {
+      alert('Lỗi khi tạo ảnh: ' + err.message);
+      if (btn) btn.innerHTML = oldText;
+    }
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    var paragraphs = text.split('\n');
+    for (var p = 0; p < paragraphs.length; p++) {
+      var words = paragraphs[p].split(' ');
+      var line = '';
+      for (var n = 0; n < words.length; n++) {
+        var word = words[n];
+        // Nếu 1 từ/link quá dài hơn khung thì tự cắt theo từng ký tự
+        if (ctx.measureText(word).width > maxWidth) {
+          if (line.trim() !== '') {
+            ctx.fillText(line.trim(), x, y);
+            y += lineHeight;
+            line = '';
+          }
+          var temp = '';
+          for (var c = 0; c < word.length; c++) {
+            if (ctx.measureText(temp + word[c]).width > maxWidth && temp.length > 0) {
+              ctx.fillText(temp, x, y);
+              y += lineHeight;
+              temp = word[c];
+            } else {
+              temp += word[c];
+            }
+          }
+          line = temp + ' ';
+        } else {
+          var testLine = line + word + ' ';
+          if (ctx.measureText(testLine).width > maxWidth && line.trim() !== '') {
+            ctx.fillText(line.trim(), x, y);
+            line = word + ' ';
+            y += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+      }
+      if (line.trim() !== '') {
+        ctx.fillText(line.trim(), x, y);
+      }
+      y += lineHeight;
+    }
+  }
+
+  /* PROFILE & TIỆN ÍCH */
+  function toggleProfile(show) {
+    document.getElementById('profileScreen').style.display = show ? 'flex' : 'none';
+  }
+
+  function uploadCover(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    compressAndSaveImage(file, 700, function(dataUrl) {
+      if (appState.chatMode === 'group') {
+        var grp = getActiveGroup();
+        if (grp) grp.cover = dataUrl;
+      } else {
+        var partner = getActivePartner();
+        if (partner) partner.cover = dataUrl;
+      }
+      document.getElementById('profileCover').style.backgroundImage = "url('" + dataUrl + "')";
+      saveState();
+    });
+  }
+
+  function updateProfileFields() {
+    var bioVal = document.getElementById('profBio').value;
+    var dobVal = document.getElementById('profDob').value;
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) grp.bio = bioVal;
+    } else {
+      var partner = getActivePartner();
+      if (partner) {
+        partner.bio = bioVal;
+        partner.dob = dobVal;
+      }
+    }
+    document.getElementById('displayBio').innerText = bioVal;
+    document.getElementById('displayDob').innerText = dobVal;
+    saveState();
+  }
+
+  function clearChat() {
+    document.getElementById('chatBody').innerHTML = DEFAULT_CHAT;
+    saveState();
+  }
+
+  function resetAllData() {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  window.onload = loadState;
+    function getWrappedLines(ctx, text, maxWidth) {
+    var result = [];
+    var paragraphs = (text || '').split('\n');
+    for (var p = 0; p < paragraphs.length; p++) {
+      var words = paragraphs[p].split(' ');
+      var line = '';
+      for (var n = 0; n < words.length; n++) {
+        var word = words[n];
+        if (ctx.measureText(word).width > maxWidth) {
+          if (line.trim() !== '') {
+            result.push(line.trim());
+            line = '';
+          }
+          var temp = '';
+          for (var c = 0; c < word.length; c++) {
+            if (ctx.measureText(temp + word[c]).width > maxWidth && temp.length > 0) {
+              result.push(temp);
+              temp = word[c];
+            } else {
+              temp += word[c];
+            }
+          }
+          line = temp + ' ';
+        } else {
+          var testLine = line + word + ' ';
+          if (ctx.measureText(testLine).width > maxWidth && line.trim() !== '') {
+            result.push(line.trim());
+            line = word + ' ';
+          } else {
+            line = testLine;
+          }
+        }
+      }
+      result.push(line.trim());
+    }
+    return result;
+  }
+</script>
+</body>
+</html>
