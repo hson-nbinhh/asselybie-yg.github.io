@@ -2803,16 +2803,16 @@
               var fontStyle = '700 15px Arial, sans-serif';
               var lineH = 20;
 var padX = 14;
-var padTop = senderNameEl ? 28 : 9;
+var padTop = 9;
 ctx.font = fontStyle;
-var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 10);
+var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 12);
 ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
 roundRect(ctx, bx, by, bw, bh, 16);
 ctx.fill();
 if (senderNameEl) {
   ctx.fillStyle = isDark ? '#9ca3af' : '#526071';
   ctx.font = '600 12px Arial, sans-serif';
-  ctx.fillText(senderNameEl.innerText, bx + padX, by + 18);
+  ctx.fillText(senderNameEl.innerText, bx + 2, by - 5);
 }
 ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
 ctx.font = fontStyle;
@@ -2852,10 +2852,10 @@ var roomName = document.getElementById('displayName').innerText || 'Zalo';
 var roomStatus = document.getElementById('displayStatus').innerText || '';
 ctx.fillStyle = '#ffffff';
 ctx.font = 'bold 15px Arial, sans-serif';
-ctx.fillText(roomName, 78, 26);
+ctx.fillText(roomName, 78, 28);
 ctx.fillStyle = 'rgba(255,255,255,0.8)';
 ctx.font = '11px Arial, sans-serif';
-ctx.fillText(roomStatus, 78, 43);
+ctx.fillText(roomStatus, 78, 45);
 ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
 ctx.fillRect(0, H - footerH, W, footerH);
 ctx.fillStyle = '#888888';
