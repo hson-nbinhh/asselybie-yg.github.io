@@ -2935,7 +2935,7 @@ function escapeHtml(text) {
 }
 
 /* HỆ THỐNG ĐĂNG KÝ & ĐĂNG NHẬP ĐỒNG BỘ ĐA THIẾT BỊ (CHẠY TRÊN GITHUB) */
-var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwlHqGW-N-P4X89Vm4iC1Qkg4x6HNLeJBvyxrjilMuiVdRWYuprUNlXciB5QLTcNP6o/exec';
+var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzeMYHKN7Nhfm8mVOzxQvWfPT2Exq8dySGBwkdu54YxJmKPABKSRTb0ebdQfgY4TUgd/exec';
 var CURRENT_USER_KEY = 'zalo_sim_current_user';
 var authMode = 'login';
 var cloudSaveTimer = null;
@@ -2947,14 +2947,27 @@ if (initialLoggedUser) {
 }
 
 function callCloudApi(payload, onSuccess, onError) {
-  fetch(GAS_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  })
-  .then(function(res) { return res.json(); })
-  .then(function(data) { if (onSuccess) onSuccess(data); })
-  .catch(function(err) { if (onError) onError(err); });
+  if (payload.action === 'save') {
+    fetch(GAS_API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+    .then(function() { if (onSuccess) onSuccess({ ok: true }); })
+    .catch(function(err) { if (onError) onError(err); });
+    return;
+  }
+
+  var url = GAS_API_URL + '?action=' + encodeURIComponent(payload.action) +
+    '&username=' + encodeURIComponent(payload.username || '') +
+    '&password=' + encodeURIComponent(payload.password || '') +
+    '&t=' + Date.now();
+
+  fetch(url)
+    .then(function(res) { return res.json(); })
+    .then(function(data) { if (onSuccess) onSuccess(data); })
+    .catch(function(err) { if (onError) onError(err); });
 }
 
 function switchAuthTab(mode) {
