@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <link rel="icon" type="image/png" href="icon.png">
   <meta charset="UTF-8">
   <style>
     * {
@@ -1303,30 +1302,7 @@
     word-break: normal !important;
     overflow-wrap: break-word !important;
   }
-      /* THÔNG BÁO HỆ THỐNG GIỮA KHUNG CHAT (NHƯ ẢNH 1) */
-  .system-notice {
-    align-self: center;
-    background: rgba(0, 0, 0, 0.28);
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 5px 14px;
-    border-radius: 14px;
-    margin: 8px 0;
-    text-align: center;
-    max-width: 85%;
-    cursor: pointer;
-    position: relative;
-  }
-  .phone-frame.dark-mode .system-notice {
-    background: rgba(255, 255, 255, 0.14);
-    color: #e5e7eb;
-  }
-  .system-notice:hover {
-    opacity: 0.85;
-  }
-
-  /* HỘP THOẠI NHẬP THÔNG BÁO HỆ THỐNG (NHƯ ẢNH 2) */
+   /* HỘP THOẠI NHẬP THÔNG BÁO HỆ THỐNG (NHƯ ẢNH 2) */
   .sys-modal-overlay {
     display: none;
     position: fixed;
@@ -1418,6 +1394,60 @@
     padding: 8px 18px;
     cursor: pointer;
   }
+    .system-notice {
+    align-self: center;
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 14px;
+    margin: 8px 0;
+    text-align: center;
+    max-width: 85%;
+    cursor: pointer;
+  }
+  .phone-frame.dark-mode .system-notice {
+    background: rgba(255, 255, 255, 0.15);
+    color: #e5e7eb;
+  }
+  .sys-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .sys-modal-box {
+    background: #fff;
+    color: #111;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .sys-modal-box input {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    margin: 10px 0;
+    font-size: 14px;
+    outline: none;
+  }
+  .sys-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .sys-presets button {
+    background: #f3f4f6;
+    color: #374151;
+    border: none;
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
   </style>
   <script src="https://cloudflare.com"></script>
 </head>
@@ -1483,6 +1513,7 @@
     <input type="text" id="customMsgTime" placeholder="Giờ..." title="Nhập giờ tùy ý (VD: 19:05) hoặc để trống lấy giờ hiện tại" style="flex:1;text-align:center;">
   </div>
   <button type="button" class="btn" style="margin-top:6px;" onclick="sendFromPanel()">+ Gửi tin nhắn</button>
+  <button type="button" class="btn" style="margin-top:6px;" onclick="openSysNoticeModal()">📢 Thêm thông báo hệ thống</button>
 </div>
   <!-- Gửi ảnh & Cuộc gọi -->
   <div class="control-group">
@@ -1654,7 +1685,25 @@
     </button>
   </div>
 </div>
-
+<div id="sysNoticeModal" class="sys-modal-overlay" onclick="if(event.target===this) closeSysNoticeModal()">
+  <div class="sys-modal-box">
+    <div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;">
+      <span>Thêm thông báo hệ thống</span>
+      <span style="cursor:pointer;color:#888;" onclick="closeSysNoticeModal()">✕</span>
+    </div>
+    <input type="text" id="sysNoticeInput" placeholder="VD: Nhân vật 2 đã đổi tên nhóm thành..." onkeydown="if(event.key==='Enter') insertSystemNotice()">
+    <div class="sys-presets">
+      <button type="button" onclick="fillSysPreset('Hôm nay')">Hôm nay</button>
+      <button type="button" onclick="fillSysPreset('22:30 Hôm qua')">22:30 Hôm qua</button>
+      <button type="button" onclick="fillSysPreset('Tạo nhóm')">Tạo nhóm</button>
+      <button type="button" onclick="fillSysPreset('Ghim tin nhắn')">Ghim tin nhắn</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" onclick="closeSysNoticeModal()" style="background:none;border:none;padding:8px 12px;cursor:pointer;">Hủy</button>
+      <button type="button" onclick="insertSystemNotice()" style="background:#0068ff;color:#fff;border:none;border-radius:18px;padding:8px 16px;font-weight:600;cursor:pointer;">Thêm thông báo</button>
+    </div>
+  </div>
+</div>
 <script>
   var STORAGE_KEY = 'zalo_simulator_data_v8';
   var DEFAULT_CHAT = '<div class="time-divider">Hôm nay</div>';
@@ -2324,9 +2373,9 @@
     var emojiBarHtml = '<div class="emoji-bar">' + emojis.map(function(em) {
       return '<span class="emoji-btn" onclick="reactMsg(this, \'' + em + '\')">' + em + '</span>';
     }).join('') + '</div>';
-
+    var moveBtnsHtml = '<button type="button" title="Lên" onclick="moveMsgUp(this)">⬆️</button><button type="button" title="Xuống" onclick="moveMsgDown(this)">⬇️</button>';
     var editBtnHtml = isPlainText ? '<button type="button" onclick="editMsg(this)">Sửa</button>' : '';
-    var actionsHtml = '<div class="msg-actions">' + emojiBarHtml + '<div class="action-text-row">' + editBtnHtml + '<button type="button" onclick="recallMsg(this)">Thu hồi</button><button type="button" class="del" onclick="deleteMsg(this)">Xóa</button></div></div>';
+    var actionsHtml = '<div class="msg-actions">' + emojiBarHtml + '<div class="action-text-row">' + moveBtnsHtml + editBtnHtml + '<button type="button" onclick="recallMsg(this)">Thu hồi</button><button type="button" class="del" onclick="deleteMsg(this)">Xóa</button></div></div>';
 
     var bubbleClass = isImage ? 'bubble img-bubble' : 'bubble';
     var contentWrapped = '<div class="msg-body-content">' + innerContent + '</div>';
@@ -2383,6 +2432,74 @@
     }
     badge.innerText = emoji;
     saveState();
+  }
+  function openSysNoticeModal() {
+    document.getElementById('sysNoticeModal').style.display = 'flex';
+    var inp = document.getElementById('sysNoticeInput');
+    inp.value = '';
+    inp.focus();
+  }
+  function closeSysNoticeModal() {
+    document.getElementById('sysNoticeModal').style.display = 'none';
+  }
+  function fillSysPreset(type) {
+    var inp = document.getElementById('sysNoticeInput');
+    var sender = appState.accounts.find(function(a) { return a.id === appState.currentSenderId; });
+    var name = sender ? sender.name : 'Bạn';
+    if (type === 'Tạo nhóm') inp.value = name + ' đã tạo nhóm này';
+    else if (type === 'Ghim tin nhắn') inp.value = name + ' đã ghim một tin nhắn';
+    else inp.value = type;
+    inp.focus();
+  }
+  function insertSystemNotice() {
+    var inp = document.getElementById('sysNoticeInput');
+    var text = inp.value.trim();
+    if (!text) return;
+    var div = document.createElement('div');
+    div.className = 'system-notice';
+    div.setAttribute('onclick', 'editOrDeleteSysNotice(this)');
+    div.innerText = text;
+    var chatBody = document.getElementById('chatBody');
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    closeSysNoticeModal();
+    saveState();
+  }
+  function editOrDeleteSysNotice(el) {
+    var v = prompt('Sửa thông báo (để trống rồi bấm OK để xóa):', el.innerText);
+    if (v === null) return;
+    if (v.trim() === '') el.remove();
+    else el.innerText = v.trim();
+    saveState();
+  }
+  function moveMsgUp(btn) {
+    var row = btn.closest('.msg-row');
+    var prev = row.previousElementSibling;
+    if (prev && prev.classList.contains('seen-avatar-wrap')) prev = prev.previousElementSibling;
+    if (prev) {
+      row.parentNode.insertBefore(row, prev);
+      syncSeenAvatar();
+      saveState();
+    }
+  }
+  function moveMsgDown(btn) {
+    var row = btn.closest('.msg-row');
+    var next = row.nextElementSibling;
+    if (next && next.classList.contains('seen-avatar-wrap')) next = next.nextElementSibling;
+    if (next) {
+      row.parentNode.insertBefore(next, row);
+      syncSeenAvatar();
+      saveState();
+    }
+  }
+  function syncSeenAvatar() {
+    var chatBody = document.getElementById('chatBody');
+    var seen = chatBody.querySelector('.seen-avatar-wrap');
+    if (!seen) return;
+    var rows = chatBody.querySelectorAll('.msg-row');
+    var last = rows[rows.length - 1];
+    if (last && last.classList.contains('me')) chatBody.appendChild(seen);
+    else seen.remove();
   }
 
   function editMsg(btn) {
@@ -2505,8 +2622,8 @@
       var W = target.offsetWidth || 380;
       var headerH = 58;
       var footerH = 48;
-      var contentH = Math.max(chatBody.clientHeight, chatBody.scrollHeight);
-      var H = headerH + contentH + footerH;
+      var visibleH = chatBody.clientHeight;
+      var H = headerH + visibleH + footerH;
       var scale = 2;
 
       var canvas = document.createElement('canvas');
@@ -2515,83 +2632,59 @@
       var ctx = canvas.getContext('2d');
       ctx.scale(scale, scale);
 
-      // 1. Tô màu nền mặc định trước
       ctx.fillStyle = isDark ? '#141518' : '#e2e9f1';
       ctx.fillRect(0, 0, W, H);
 
-      function renderRestAndExport() {
-        // 2. Vẽ thanh tiêu đề Header
-        ctx.fillStyle = isDark ? '#1c1e22' : '#0084ff';
-        ctx.fillRect(0, 0, W, headerH);
-
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.2;
+      function renderAndDownload() {
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(22, 22);
-        ctx.lineTo(15, 29);
-        ctx.lineTo(22, 36);
-        ctx.stroke();
+        ctx.rect(0, headerH, W, visibleH);
+        ctx.clip();
 
-        var headerAvt = document.getElementById('headerAvatar');
-        drawImageCoverCircle(ctx, headerAvt, 51, 29, 18);
-
-        var roomName = document.getElementById('displayName').innerText || 'Zalo';
-        var roomStatus = document.getElementById('displayStatus').innerText || '';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 15px Arial, sans-serif';
-        ctx.fillText(roomName, 78, 26);
-        ctx.fillStyle = 'rgba(255,255,255,0.8)';
-        ctx.font = '11px Arial, sans-serif';
-        ctx.fillText(roomStatus, 78, 43);
-
-        // 3. Duyệt và vẽ TẤT CẢ tin nhắn từ trên xuống dưới
         var bodyRect = chatBody.getBoundingClientRect();
-        var scrollOffset = chatBody.scrollTop;
         var items = chatBody.children;
 
         for (var i = 0; i < items.length; i++) {
           var el = items[i];
           var r = el.getBoundingClientRect();
-          var topY = (r.top - bodyRect.top) + scrollOffset + headerH;
+          var topY = (r.top - bodyRect.top) + headerH;
+          if (topY + r.height < headerH || topY > headerH + visibleH) continue;
 
-          if (el.classList.contains('time-divider')) {
+          if (el.classList.contains('time-divider') || el.classList.contains('system-notice')) {
             var txt = el.innerText;
-            ctx.font = '600 11px Arial, sans-serif';
-            var tw = ctx.measureText(txt).width + 22;
-            ctx.fillStyle = 'rgba(0,0,0,0.35)';
-            roundRect(ctx, (W - tw) / 2, topY, tw, 20, 10);
+            ctx.font = '600 11.5px Arial, sans-serif';
+            var tw = Math.min(W - 40, ctx.measureText(txt).width + 24);
+            ctx.fillStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.32)';
+            roundRect(ctx, (W - tw) / 2, topY, tw, r.height, 12);
             ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(txt, (W - tw) / 2 + 11, topY + 14);
+            ctx.fillStyle = '#fff';
+            ctx.textAlign = 'center';
+            ctx.fillText(txt, W / 2, topY + r.height / 2 + 4);
+            ctx.textAlign = 'left';
           } else if (el.classList.contains('seen-avatar-wrap')) {
             var seenImgs = el.querySelectorAll('img');
             for (var s = 0; s < seenImgs.length; s++) {
               var sr = seenImgs[s].getBoundingClientRect();
-              var sx = (sr.left - bodyRect.left) + sr.width / 2;
-              var sy = (sr.top - bodyRect.top) + scrollOffset + headerH + sr.height / 2;
-              drawImageCoverCircle(ctx, seenImgs[s], sx, sy, sr.width / 2);
+              drawImageCoverCircle(ctx, seenImgs[s], (sr.left - bodyRect.left) + sr.width / 2, (sr.top - bodyRect.top) + headerH + sr.height / 2, sr.width / 2);
             }
           } else if (el.classList.contains('msg-row')) {
             var isMe = el.classList.contains('me');
-
             var msgAvt = el.querySelector('.msg-avatar');
             if (msgAvt) {
               var ar = msgAvt.getBoundingClientRect();
-              drawImageCoverCircle(ctx, msgAvt, (ar.left - bodyRect.left) + 14, (ar.top - bodyRect.top) + scrollOffset + headerH + 14, 14);
+              drawImageCoverCircle(ctx, msgAvt, (ar.left - bodyRect.left) + 14, (ar.top - bodyRect.top) + headerH + 14, 14);
             }
 
             var bubble = el.querySelector('.bubble');
             if (!bubble) continue;
             var br = bubble.getBoundingClientRect();
             var bx = br.left - bodyRect.left;
-            var by = (br.top - bodyRect.top) + scrollOffset + headerH;
+            var by = (br.top - bodyRect.top) + headerH;
             var bw = br.width;
             var bh = br.height;
 
-            var isImgBubble = bubble.classList.contains('img-bubble');
             var chatImg = bubble.querySelector('.msg-body-content img');
-
-            if (isImgBubble && chatImg && chatImg.complete && chatImg.naturalWidth > 0) {
+            if (bubble.classList.contains('img-bubble') && chatImg && chatImg.complete && chatImg.naturalWidth > 0) {
               ctx.save();
               roundRect(ctx, bx, by, bw, bh, 14);
               ctx.clip();
@@ -2601,24 +2694,16 @@
               var contentEl = bubble.querySelector('.msg-body-content');
               var msgText = contentEl ? contentEl.innerText : '';
               var senderNameEl = el.querySelector('.sender-name');
-
-                  var fontStyle = '700 15px Arial, sans-serif';
+              var fontStyle = '700 15px Arial, sans-serif';
               var lineH = 20;
               var padX = 14;
               var padTop = senderNameEl ? 28 : 9;
-              var padBottom = 9;
 
               ctx.font = fontStyle;
-                            ctx.font = fontStyle;
               var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 10);
-              var realBh = bh;
 
-              if (isMe) {
-                ctx.fillStyle = isDark ? '#20374c' : '#e5efff';
-              } else {
-                ctx.fillStyle = isDark ? '#26282c' : '#ffffff';
-              }
-              roundRect(ctx, bx, by, bw, realBh, 16);
+              ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
+              roundRect(ctx, bx, by, bw, bh, 16);
               ctx.fill();
 
               if (senderNameEl) {
@@ -2633,16 +2718,15 @@
                 ctx.fillText(linesArr[ln], bx + padX, by + padTop + 14 + ln * lineH);
               }
             }
-            // Vẽ giờ nhắn nằm ở bên ngoài cạnh bong bóng
+
             var timeEl = el.querySelector('.msg-time');
             if (timeEl) {
               var tr = timeEl.getBoundingClientRect();
               ctx.fillStyle = isDark ? '#d1d5db' : '#4b5563';
               ctx.font = '600 11px Arial, sans-serif';
-              ctx.fillText(timeEl.innerText, tr.left - bodyRect.left, (tr.top - bodyRect.top) + scrollOffset + headerH + 11);
+              ctx.fillText(timeEl.innerText, tr.left - bodyRect.left, (tr.top - bodyRect.top) + headerH + 11);
             }
 
-            // Vẽ huy hiệu Emoji nếu có thả cảm xúc
             var reactEl = bubble.querySelector('.reaction-badge');
             if (reactEl) {
               ctx.fillStyle = isDark ? '#2b2e34' : '#ffffff';
@@ -2653,15 +2737,36 @@
             }
           }
         }
+        ctx.restore();
 
-        // 4. Vẽ thanh nhập liệu Footer ở đáy
+        // Header
+        ctx.fillStyle = isDark ? '#1c1e22' : '#0084ff';
+        ctx.fillRect(0, 0, W, headerH);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(22, 22);
+        ctx.lineTo(15, 29);
+        ctx.lineTo(22, 36);
+        ctx.stroke();
+
+        drawImageCoverCircle(ctx, document.getElementById('headerAvatar'), 51, 29, 18);
+        var roomName = document.getElementById('displayName').innerText || 'Zalo';
+        var roomStatus = document.getElementById('displayStatus').innerText || '';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px Arial, sans-serif';
+        ctx.fillText(roomName, 78, 26);
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = '11px Arial, sans-serif';
+        ctx.fillText(roomStatus, 78, 43);
+
+        // Footer
         ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
         ctx.fillRect(0, H - footerH, W, footerH);
         ctx.fillStyle = '#888888';
         ctx.font = '14px Arial, sans-serif';
         ctx.fillText('Tin nhắn', 45, H - 19);
 
-        // 5. Tải file PNG về máy
         var link = document.createElement('a');
         var cleanName = roomName.trim().replace(/\s+/g, '_');
         link.download = 'Zalo_' + cleanName + '_' + Date.now() + '.png';
@@ -2673,61 +2778,39 @@
         if (btn) btn.innerHTML = oldText;
       }
 
-      // Vẽ ảnh nền tức thì không chờ đợi (chống treo 100%)
       var currentWp = getCurrentRoomWallpaper();
       if (currentWp) {
         var bgImg = new Image();
-        var isDone = false;
-
-        function drawBgAndFinish(hasImg) {
-          if (isDone) return;
-          isDone = true;
-          if (hasImg && bgImg.naturalWidth > 0) {
-            var areaX = 0;
-            var areaY = headerH;
-            var areaW = W;
-            var areaH = H - headerH - footerH;
-
+        var done = false;
+        function finishWithBg(ok) {
+          if (done) return;
+          done = true;
+          if (ok && bgImg.naturalWidth > 0) {
             var imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
-            var areaRatio = areaW / areaH;
-            var drawW, drawH, offsetX, offsetY;
-
-            if (imgRatio > areaRatio) {
-              drawH = areaH;
-              drawW = areaH * imgRatio;
-              offsetX = areaX - (drawW - areaW) / 2;
-              offsetY = areaY;
-            } else {
-              drawW = areaW;
-              drawH = areaW / imgRatio;
-              offsetX = areaX;
-              offsetY = areaY - (drawH - areaH) / 2;
-            }
-
+            var areaRatio = W / visibleH;
+            var drawW = imgRatio > areaRatio ? visibleH * imgRatio : W;
+            var drawH = imgRatio > areaRatio ? visibleH : W / imgRatio;
+            var offX = -(drawW - W) / 2;
+            var offY = headerH - (drawH - visibleH) / 2;
             ctx.save();
             ctx.beginPath();
-            ctx.rect(areaX, areaY, areaW, areaH);
+            ctx.rect(0, headerH, W, visibleH);
             ctx.clip();
-            ctx.drawImage(bgImg, offsetX, offsetY, drawW, drawH);
+            ctx.drawImage(bgImg, offX, offY, drawW, drawH);
             ctx.restore();
           }
-          renderRestAndExport();
+          renderAndDownload();
         }
-
-        bgImg.onload = function() { drawBgAndFinish(true); };
-        bgImg.onerror = function() { drawBgAndFinish(false); };
-                bgImg.src = currentWp;
-
-        if (bgImg.complete && bgImg.naturalWidth > 0) {
-          drawBgAndFinish(true);
-        } else {
-          setTimeout(function() { drawBgAndFinish(false); }, 400);
-        }
+        bgImg.onload = function() { finishWithBg(true); };
+        bgImg.onerror = function() { finishWithBg(false); };
+        bgImg.src = currentWp;
+        if (bgImg.complete && bgImg.naturalWidth > 0) finishWithBg(true);
+        else setTimeout(function() { finishWithBg(false); }, 400);
       } else {
-        renderRestAndExport();
+        renderAndDownload();
       }
     } catch (err) {
-      alert('Lỗi khi tạo ảnh: ' + err.message);
+      alert('Lỗi xuất ảnh: ' + err.message);
       if (btn) btn.innerHTML = oldText;
     }
   }
