@@ -1878,6 +1878,16 @@
     }
   }
 
+    function getCurrentRoomWallpaper() {
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      return (grp && grp.wallpaper) ? grp.wallpaper : '';
+    } else {
+      var partner = getActivePartner();
+      return (partner && partner.wallpaper) ? partner.wallpaper : '';
+    }
+  }
+
   function applyThemeAndWallpaper() {
     var phone = document.getElementById('captureArea');
     var chatBody = document.getElementById('chatBody');
@@ -1885,15 +1895,27 @@
 
     if (phone) phone.classList.toggle('dark-mode', !!appState.isDark);
     if (btnTheme) btnTheme.innerHTML = appState.isDark ? '☀️ Giao diện: Đêm' : '🌙 Giao diện: Ngày';
+
     if (chatBody) {
       var currentWp = getCurrentRoomWallpaper();
+      var wpLayer = document.getElementById('customWallpaperLayer');
+
       if (currentWp) {
-        chatBody.classList.add('has-wallpaper');
-        chatBody.style.setProperty('background-image', "url('" + currentWp + "')", 'important');
+        if (!wpLayer) {
+          wpLayer = document.createElement('div');
+          wpLayer.id = 'customWallpaperLayer';
+          wpLayer.style.cssText = 'position:absolute;top:58px;left:0;right:0;bottom:48px;z-index:0;background-size:cover;background-position:center;pointer-events:none;';
+          phone.insertBefore(wpLayer, chatBody);
+        }
+        wpLayer.style.backgroundImage = "url('" + currentWp + "')";
+        wpLayer.style.display = 'block';
+        chatBody.style.position = 'relative';
+        chatBody.style.zIndex = '1';
+        chatBody.style.setProperty('background', 'transparent', 'important');
         chatBody.style.setProperty('background-color', 'transparent', 'important');
       } else {
-        chatBody.classList.remove('has-wallpaper');
-        chatBody.style.removeProperty('background-image');
+        if (wpLayer) wpLayer.style.display = 'none';
+        chatBody.style.removeProperty('background');
         chatBody.style.removeProperty('background-color');
       }
     }
@@ -1914,6 +1936,19 @@
       saveState();
       event.target.value = '';
     });
+  }
+
+  function resetChatWallpaper() {
+    appState.wallpaper = '';
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) grp.wallpaper = '';
+    } else {
+      var partner = getActivePartner();
+      if (partner) partner.wallpaper = '';
+    }
+    applyThemeAndWallpaper();
+    saveState();
   }
 
   function resetChatWallpaper() {
