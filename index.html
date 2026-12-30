@@ -1458,7 +1458,26 @@
     <h3>Zalo Simulator</h3>
     <span class="save-badge" id="saveBadge">✓ Đã lưu tự động</span>
   </div>
+<!-- Khung Tài khoản Đăng ký / Đăng nhập -->
+<div style="background:#1c1d1e;border:1px solid #3a3b3c;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+  <div id="authLoggedOutView">
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" style="flex:1;padding:6px;border-radius:6px;border:none;background:#0068ff;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Đăng nhập</button>
+      <button type="button" id="tabRegBtn" onclick="switchAuthTab('register')" style="flex:1;padding:6px;border-radius:6px;border:none;background:#2c2d2e;color:#b0b3b8;font-size:12px;font-weight:600;cursor:pointer;">Đăng ký mới</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <input type="text" id="authUsername" placeholder="Tên đăng nhập..." style="background:#2c2d2e;border:1px solid #444;color:#fff;padding:7px 10px;border-radius:6px;font-size:13px;outline:none;">
+      <input type="password" id="authPassword" placeholder="Mật khẩu..." onkeydown="if(event.key==='Enter') submitAuthForm()" style="background:#2c2d2e;border:1px solid #444;color:#fff;padding:7px 10px;border-radius:6px;font-size:13px;outline:none;">
+      <button type="button" id="authSubmitBtn" onclick="submitAuthForm()" style="padding:8px;border-radius:6px;border:none;background:#0068ff;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Đăng nhập ngay</button>
+    </div>
+  </div>
 
+  <div id="authLoggedInView" style="display:none;align-items:center;justify-content:space-between;">
+    <div style="font-size:13px;color:#e4e6eb;">👤 Xin chào, <strong id="currentUserNameDisplay" style="color:#4599ff;"></strong></div>
+    <button type="button" onclick="logoutUser()" style="padding:5px 10px;border-radius:6px;border:1px solid #555;background:#2c2d2e;color:#ff7b7b;font-size:12px;font-weight:600;cursor:pointer;">Đăng xuất</button>
+  </div>
+</div>
+  
   <div class="control-group">
     <label>Chế độ cuộc trò chuyện</label>
     <div class="mode-switch">
@@ -2965,6 +2984,89 @@
     }
     return result;
   }
+    /* HỆ THỐNG ĐĂNG KÝ & ĐĂNG NHẬP ĐƠN GIẢN (TÊN + MẬT KHẨU) */
+  var USERS_DB_KEY = 'zalo_sim_users_db';
+  var CURRENT_USER_KEY = 'zalo_sim_current_user';
+  var authMode = 'login';
+
+  function switchAuthTab(mode) {
+    authMode = mode;
+    var tabLogin = document.getElementById('tabLoginBtn');
+    var tabReg = document.getElementById('tabRegBtn');
+    var submitBtn = document.getElementById('authSubmitBtn');
+
+    if (mode === 'login') {
+      tabLogin.style.background = '#0068ff';
+      tabLogin.style.color = '#fff';
+      tabReg.style.background = '#2c2d2e';
+      tabReg.style.color = '#b0b3b8';
+      submitBtn.innerText = 'Đăng nhập ngay';
+      submitBtn.style.background = '#0068ff';
+    } else {
+      tabReg.style.background = '#059669';
+      tabReg.style.color = '#fff';
+      tabLogin.style.background = '#2c2d2e';
+      tabLogin.style.color = '#b0b3b8';
+      submitBtn.innerText = 'Tạo tài khoản mới';
+      submitBtn.style.background = '#059669';
+    }
+  }
+
+  function submitAuthForm() {
+    var userInp = document.getElementById('authUsername');
+    var passInp = document.getElementById('authPassword');
+    var username = userInp.value.trim();
+    var password = passInp.value.trim();
+
+    if (!username || !password) {
+      alert('Bạn nhập đầy đủ Tên đăng nhập và Mật khẩu nhé!');
+      return;
+    }
+
+    var usersDb = {};
+    try { usersDb = JSON.parse(localStorage.getItem(USERS_DB_KEY)) || {}; } catch (e) {}
+
+    if (authMode === 'register') {
+      if (usersDb[username]) {
+        alert('Tên tài khoản "' + username + '" đã tồn tại, bạn chọn tên khác nhé!');
+        return;
+      }
+      usersDb[username] = password;
+      localStorage.setItem(USERS_DB_KEY, JSON.stringify(usersDb));
+      alert('🎉 Tạo tài khoản thành công! Bây giờ bạn chuyển sang Đăng nhập và nhập thông tin vừa tạo nhé.');
+      passInp.value = '';
+      switchAuthTab('login');
+    } else {
+      if (!usersDb[username] || usersDb[username] !== password) {
+        alert('❌ Sai tên đăng nhập hoặc mật khẩu!');
+        return;
+      }
+      localStorage.setItem(CURRENT_USER_KEY, username);
+      location.reload();
+    }
+  }
+
+  function logoutUser() {
+    saveState();
+    localStorage.removeItem(CURRENT_USER_KEY);
+    location.reload();
+  }
+
+  // Tự động tách kho dữ liệu riêng theo từng tài khoản đăng nhập
+  (function initUserSession() {
+    var loggedUser = localStorage.getItem(CURRENT_USER_KEY);
+    if (loggedUser) {
+      STORAGE_KEY = 'zalo_simulator_data_user_' + loggedUser;
+      window.addEventListener('DOMContentLoaded', function() {
+        var outView = document.getElementById('authLoggedOutView');
+        var inView = document.getElementById('authLoggedInView');
+        var nameDisp = document.getElementById('currentUserNameDisplay');
+        if (outView) outView.style.display = 'none';
+        if (inView) inView.style.display = 'flex';
+        if (nameDisp) nameDisp.innerText = loggedUser;
+      });
+    }
+  })();
 </script>
 </body>
 </html>
