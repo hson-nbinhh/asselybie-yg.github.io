@@ -2725,9 +2725,11 @@
 
     try {
       var isDark = target.classList.contains('dark-mode');
-      var W = target.offsetWidth || 380;
-      var headerH = 58;
-      var footerH = 48;
+      var W = target.clientWidth || 400;
+      var headerEl = target.querySelector('.zalo-header');
+      var footerEl = target.querySelector('.zalo-footer');
+      var headerH = headerEl ? headerEl.offsetHeight : 58;
+      var footerH = footerEl ? footerEl.offsetHeight : 48;
       var visibleH = chatBody.clientHeight;
       var H = headerH + visibleH + footerH;
       var scale = 2;
@@ -2758,15 +2760,17 @@
 
           if (el.classList.contains('time-divider') || el.classList.contains('system-notice')) {
             var txt = el.innerText;
-            ctx.font = '600 11.5px Arial, sans-serif';
-            var tw = Math.min(W - 40, ctx.measureText(txt).width + 24);
+            ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+            var tw = Math.min(W - 40, ctx.measureText(txt).width + 26);
             ctx.fillStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.32)';
             roundRect(ctx, (W - tw) / 2, topY, tw, r.height, 12);
             ctx.fill();
             ctx.fillStyle = '#fff';
             ctx.textAlign = 'center';
-            ctx.fillText(txt, W / 2, topY + r.height / 2 + 4);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, W / 2, topY + r.height / 2);
             ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
           } else if (el.classList.contains('seen-avatar-wrap')) {
             var seenImgs = el.querySelectorAll('img');
             for (var s = 0; s < seenImgs.length; s++) {
@@ -2800,112 +2804,137 @@
               var contentEl = bubble.querySelector('.msg-body-content');
               var msgText = contentEl ? contentEl.innerText : '';
               var senderNameEl = el.querySelector('.sender-name');
-              var fontStyle = '700 15px Arial, sans-serif';
+              var computedWeight = window.getComputedStyle(bubble).fontWeight || '600';
+              var fontStyle = computedWeight + ' 14.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
               var lineH = 20;
-var padX = 14;
-var padTop = senderNameEl ? 28 : 9;
-ctx.font = fontStyle;
-var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 20);
-ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
-roundRect(ctx, bx, by, bw, bh, 16);
-ctx.fill();
-if (senderNameEl) {
-  ctx.fillStyle = isDark ? '#9ca3af' : '#526071';
-  ctx.font = '600 12px Arial, sans-serif';
-  ctx.fillText(senderNameEl.innerText, bx + padX, by + 18);
-}
-ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
-ctx.font = fontStyle;
-for (var ln = 0; ln < linesArr.length; ln++) {
-  ctx.fillText(linesArr[ln], bx + padX, by + padTop + 14 + ln * lineH);
-}
-}
-var timeEl = el.querySelector('.msg-time');
-if (timeEl) {
-  var tr = timeEl.getBoundingClientRect();
-  ctx.fillStyle = isDark ? '#d1d5db' : '#4b5563';
-  ctx.font = '600 11px Arial, sans-serif';
-  ctx.fillText(timeEl.innerText, tr.left - bodyRect.left, (tr.top - bodyRect.top) + headerH + 11);
-}
-var reactEl = bubble.querySelector('.reaction-badge');
-if (reactEl) {
-  ctx.fillStyle = isDark ? '#2b2e34' : '#ffffff';
-  roundRect(ctx, bx + bw - 26, by + bh - 10, 22, 18, 9);
-  ctx.fill();
-  ctx.font = '12px Arial, sans-serif';
-  ctx.fillText(reactEl.innerText, bx + bw - 22, by + bh + 3);
-}
-}
-}
-ctx.restore();
-ctx.fillStyle = isDark ? '#1c1e22' : '#0084ff';
-ctx.fillRect(0, 0, W, headerH);
-ctx.strokeStyle = '#ffffff';
-ctx.lineWidth = 2.2;
-ctx.beginPath();
-ctx.moveTo(22, 22);
-ctx.lineTo(15, 29);
-ctx.lineTo(22, 36);
-ctx.stroke();
-drawImageCoverCircle(ctx, document.getElementById('headerAvatar'), 51, 29, 18);
-var roomName = document.getElementById('displayName').innerText || 'Zalo';
-var roomStatus = document.getElementById('displayStatus').innerText || '';
-ctx.fillStyle = '#ffffff';
-ctx.font = 'bold 15px Arial, sans-serif';
-ctx.fillText(roomName, 78, 26);
-ctx.fillStyle = 'rgba(255,255,255,0.8)';
-ctx.font = '11px Arial, sans-serif';
-ctx.fillText(roomStatus, 78, 43);
-ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
-ctx.fillRect(0, H - footerH, W, footerH);
-ctx.fillStyle = '#888888';
-ctx.font = '14px Arial, sans-serif';
-ctx.fillText('Tin nhắn', 45, H - 19);
-var link = document.createElement('a');
-var cleanName = roomName.trim().replace(/\s+/g, '_');
-link.download = 'Zalo_' + cleanName + '_' + Date.now() + '.png';
-link.href = canvas.toDataURL('image/png');
-document.body.appendChild(link);
-link.click();
-document.body.removeChild(link);
-if (btn) btn.innerHTML = oldText;
-}
-var currentWp = getCurrentRoomWallpaper();
-if (currentWp) {
-  var bgImg = new Image();
-  var done = false;
-  function finishWithBg(ok) {
-    if (done) return;
-    done = true;
-    if (ok && bgImg.naturalWidth > 0) {
-      var imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
-      var areaRatio = W / visibleH;
-      var drawW = imgRatio > areaRatio ? visibleH * imgRatio : W;
-      var drawH = imgRatio > areaRatio ? visibleH : W / imgRatio;
-      var offX = -(drawW - W) / 2;
-      var offY = headerH - (drawH - visibleH) / 2;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, headerH, W, visibleH);
-      ctx.clip();
-      ctx.drawImage(bgImg, offX, offY, drawW, drawH);
-      ctx.restore();
+              var padX = 14;
+              var padTop = 9;
+
+              if (senderNameEl) {
+                var snr = senderNameEl.getBoundingClientRect();
+                ctx.fillStyle = isDark ? '#9ca3af' : '#526071';
+                ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+                ctx.fillText(senderNameEl.innerText, snr.left - bodyRect.left, (snr.top - bodyRect.top) + headerH + 12);
+              }
+
+              ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
+              roundRect(ctx, bx, by, bw, bh, 16);
+              ctx.fill();
+
+              if (isDark) {
+                ctx.strokeStyle = isMe ? '#2a4761' : '#30333a';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+
+              ctx.font = fontStyle;
+              var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 16);
+              ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
+              for (var ln = 0; ln < linesArr.length; ln++) {
+                ctx.fillText(linesArr[ln], bx + padX, by + padTop + 14 + ln * lineH);
+              }
+            }
+
+            var timeEl = el.querySelector('.msg-time');
+            if (timeEl) {
+              var tr = timeEl.getBoundingClientRect();
+              ctx.fillStyle = isDark ? '#9ca3af' : '#6b7280';
+              ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+              ctx.fillText(timeEl.innerText, tr.left - bodyRect.left, (tr.top - bodyRect.top) + headerH + 11);
+            }
+
+            var reactEl = bubble.querySelector('.reaction-badge');
+            if (reactEl) {
+              ctx.fillStyle = isDark ? '#2b2e34' : '#ffffff';
+              roundRect(ctx, bx + bw - 26, by + bh - 10, 22, 18, 9);
+              ctx.fill();
+              ctx.font = '12px Arial, sans-serif';
+              ctx.fillText(reactEl.innerText, bx + bw - 22, by + bh + 3);
+            }
+          }
+        }
+        ctx.restore();
+
+        /* VẼ THANH HEADER CHUẨN TỌA ĐỘ */
+        ctx.fillStyle = isDark ? '#1c1e22' : '#0084ff';
+        ctx.fillRect(0, 0, W, headerH);
+
+        var midHeaderY = headerH / 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(22, midHeaderY - 7);
+        ctx.lineTo(15, midHeaderY);
+        ctx.lineTo(22, midHeaderY + 7);
+        ctx.stroke();
+
+        drawImageCoverCircle(ctx, document.getElementById('headerAvatar'), 51, midHeaderY, 19);
+
+        var roomName = document.getElementById('displayName').innerText || 'Zalo';
+        var roomStatus = document.getElementById('displayStatus').innerText || '';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        ctx.fillText(roomName, 79, midHeaderY - 3);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = '400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        ctx.fillText(roomStatus, 79, midHeaderY + 14);
+
+        /* VẼ THANH FOOTER */
+        ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
+        ctx.fillRect(0, H - footerH, W, footerH);
+        ctx.fillStyle = '#888888';
+        ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+        ctx.fillText('Tin nhắn', 45, H - (footerH / 2) + 5);
+
+        var link = document.createElement('a');
+        var cleanName = roomName.trim().replace(/\s+/g, '_');
+        link.download = 'Zalo_' + cleanName + '_' + Date.now() + '.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        if (btn) btn.innerHTML = oldText;
+      }
+
+      var currentWp = getCurrentRoomWallpaper();
+      if (currentWp) {
+        var bgImg = new Image();
+        var done = false;
+        function finishWithBg(ok) {
+          if (done) return;
+          done = true;
+          if (ok && bgImg.naturalWidth > 0) {
+            var imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+            var areaRatio = W / visibleH;
+            var drawW = imgRatio > areaRatio ? visibleH * imgRatio : W;
+            var drawH = imgRatio > areaRatio ? visibleH : W / imgRatio;
+            var offX = -(drawW - W) / 2;
+            var offY = headerH - (drawH - visibleH) / 2;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, headerH, W, visibleH);
+            ctx.clip();
+            ctx.drawImage(bgImg, offX, offY, drawW, drawH);
+            ctx.restore();
+          }
+          renderAndDownload();
+        }
+        bgImg.onload = function() { finishWithBg(true); };
+        bgImg.onerror = function() { finishWithBg(false); };
+        bgImg.src = currentWp;
+        if (bgImg.complete && bgImg.naturalWidth > 0) finishWithBg(true);
+        else setTimeout(function() { finishWithBg(false); }, 400);
+      } else {
+        renderAndDownload();
+      }
+    } catch (err) {
+      alert('Lỗi xuất ảnh: ' + err.message);
+      if (btn) btn.innerHTML = oldText;
     }
-    renderAndDownload();
   }
-  bgImg.onload = function() { finishWithBg(true); };
-  bgImg.onerror = function() { finishWithBg(false); };
-  bgImg.src = currentWp;
-  if (bgImg.complete && bgImg.naturalWidth > 0) finishWithBg(true);
-  else setTimeout(function() { finishWithBg(false); }, 400);
-} else {
-  renderAndDownload();
-}
-} catch (err) {
-  alert('Lỗi xuất ảnh: ' + err.message);
-  if (btn) btn.innerHTML = oldText;
-}
-}
+
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
