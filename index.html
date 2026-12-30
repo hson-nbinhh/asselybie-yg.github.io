@@ -2805,7 +2805,7 @@
 var padX = 14;
 var padTop = senderNameEl ? 28 : 9;
 ctx.font = fontStyle;
-var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 10);
+var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 20);
 ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
 roundRect(ctx, bx, by, bw, bh, 16);
 ctx.fill();
