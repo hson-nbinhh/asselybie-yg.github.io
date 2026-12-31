@@ -3340,10 +3340,25 @@ window.onload = function() {
     }, 3000);
   }
 };
-    function closeWelcomeModal() {
+     function getWelcomeStorageKey() {
+    var user = localStorage.getItem('zalo_sim_current_user') || 'guest';
+    return 'zalo_sim_accepted_notice_' + user;
+  }
+
+  function closeWelcomeModal() {
+    localStorage.setItem(getWelcomeStorageKey(), '1');
     var modal = document.getElementById('welcomeModal');
     if (modal) modal.style.display = 'none';
   }
+
+  (function checkWelcomeNotice() {
+    var modal = document.getElementById('welcomeModal');
+    if (!modal) return;
+    if (localStorage.getItem(getWelcomeStorageKey()) === '1') {
+      modal.style.display = 'none';
+    }
+  })();
+
 </script>
 </body>
 </html>
