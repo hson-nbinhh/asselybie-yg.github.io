@@ -2061,7 +2061,7 @@
     <label style="margin-top:6px;">Chỉnh sửa nhóm đang mở</label>
     <div class="row-2">
       <input type="text" id="inputGroupName" value="gay bịnh nhứt" oninput="updateGroupInfo()" placeholder="Tên nhóm...">
-      <label class="btn btn-dark" for="groupAvatarUpload" style="white-space:nowrap;">🖼️ Avt Nhóm</label>
+      <label class="btn btn-dark" for="groupAvatarUpload" style="white-space:nowrap;">Avt Nhóm</label>
       <input type="file" id="groupAvatarUpload" accept="image/*" style="display:none;" onchange="uploadGroupAvatar(event)">
     </div>
     <input type="text" id="inputGroupStatus" value="3 thành viên" oninput="updateGroupInfo()" placeholder="Số thành viên..." style="margin-top:4px;">
@@ -2097,7 +2097,7 @@
   <!-- Gửi ảnh & Cuộc gọi -->
   <div class="control-group">
     <label> Gửi hình ảnh & Cuộc gọi</label>
-    <label class="btn btn-blue" for="chatImgUpload">🖼️ Gửi ảnh vào đoạn chat</label>
+    <label class="btn btn-blue" for="chatImgUpload">Gửi ảnh vào đoạn chat</label>
     <input type="file" id="chatImgUpload" accept="image/*" style="display:none;" onchange="sendChatImage(event)">
 
     <div class="row-2" style="margin-top:6px;">
@@ -2117,7 +2117,7 @@
     <label>Trang cá nhân (Profile)</label>
     <div class="row-2">
       <button type="button" class="btn btn-blue" style="flex:1;" onclick="toggleProfile(true)">👤 Xem Profile</button>
-      <label class="btn btn-dark" for="coverUpload">🖼️ Đổi ảnh bìa</label>
+      <label class="btn btn-dark" for="coverUpload">Đổi ảnh bìa</label>
       <input type="file" id="coverUpload" accept="image/*" style="display:none;" onchange="uploadCover(event)">
     </div>
     <input type="text" id="profBio" value="Sống đơn giản cho đời thanh thản ✨" placeholder="Tiểu sử (Bio)" oninput="updateProfileFields()">
@@ -2125,14 +2125,14 @@
   </div>
 
   <div class="row-2">
-    <button type="button" class="btn btn-dark" style="flex:1;" onclick="clearChat()">🧹 Xóa đoạn chat này</button>
+    <button type="button" class="btn btn-dark" style="flex:1;" onclick="clearChat()">Xóa đoạn chat này</button>
     <div class="theme-control-box">
   <div style="font-size:11px;color:#9ca3af;font-weight:600;">GIAO DIỆN & HÌNH NỀN CHAT</div>
   <div class="theme-btn-row">
     <button type="button" id="btnToggleTheme" onclick="toggleChatTheme()">🌙 Giao diện: Ngày</button>
   </div>
   <div class="theme-btn-row">
-    <label for="chatWallpaperUpload">🖼️ Đổi nền chat</label>
+    <label for="chatWallpaperUpload">Đổi nền chat</label>
     <input type="file" id="chatWallpaperUpload" accept="image/*" style="display:none;" onchange="uploadChatWallpaper(event)">
     <button type="button" onclick="resetChatWallpaper()" style="flex:0.6;color:#ff7b7b;">Xóa nền</button>
   </div>
