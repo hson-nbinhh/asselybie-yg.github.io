@@ -1455,7 +1455,88 @@
     background-position: center !important;
     background-repeat: no-repeat !important;
   }
-
+  /* BẢNG LƯU Ý TRƯỚC KHI SỬ DỤNG (DARK MODE) */
+  .welcome-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .welcome-box {
+    background: #141518;
+    color: #f1f3f5;
+    border: 1px solid #2c2e33;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px 22px 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+  }
+  .welcome-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #4da3ff;
+    text-align: center;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .welcome-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #d1d5db;
+    margin-bottom: 16px;
+  }
+  .welcome-list b {
+    color: #ffffff;
+  }
+  .welcome-sub-box {
+    background: #1e2025;
+    border: 1px solid #2e3138;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #e5e7eb;
+    margin-bottom: 14px;
+  }
+  .welcome-sub-box b {
+    color: #ffffff;
+  }
+  .welcome-footer-note {
+    font-size: 13px;
+    font-style: italic;
+    color: #9ca3af;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+  .welcome-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #0068ff;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .welcome-btn:hover {
+    background: #0056d6;
+  }
   </style>
   <script src="https://cloudflare.com"></script>
 </head>
@@ -1729,6 +1810,28 @@
       <button type="button" onclick="closeSysNoticeModal()" style="background:none;border:none;padding:8px 12px;cursor:pointer;">Hủy</button>
       <button type="button" onclick="insertSystemNotice()" style="background:#0068ff;color:#fff;border:none;border-radius:18px;padding:8px 16px;font-weight:600;cursor:pointer;">Thêm thông báo</button>
     </div>
+  </div>
+</div>
+  <!-- Bảng lưu ý trước khi sử dụng -->
+<div id="welcomeModal" class="welcome-overlay">
+  <div class="welcome-box">
+    <div class="welcome-title">⚠️ Lưu ý trước khi sử dụng</div>
+
+    <div class="welcome-list">
+      <div><b>Về lưu dữ liệu:</b> Web tự động lưu lịch sử chat và profile nhân vật trên trình duyệt. Nếu muốn đồng bộ sang máy khác, hãy <b>Đăng ký / Đăng nhập</b> tài khoản ở góc trên bên trái nhé!</div>
+      <div><b>Về đăng nhập:</b> Chỉ cần tự đặt Tên đăng nhập + Mật khẩu để tạo tài khoản riêng, không cần liên kết tài khoản mạng xã hội.</div>
+      <div><b>Về lỗi:</b> Mình mù công nghệ nên hoàn toàn sử dụng AI, đã fix trên 50 lần rồi, nên nếu còn lỗi, hãy hoan hỉ bỏ qua nha hjhj</div>
+    </div>
+
+    <div class="welcome-sub-box">
+      🚫 <b>Lưu ý nhỏ:</b> Mình đu <b>Ateez, SayHi, otp Yungi (Yunho x Mingi) và SonBinh (Sơn.K x Vương Bình)</b>. Nếu bạn có vấn đề gì về otp và fandom của mình, hãy <b>clickback.</b>
+    </div>
+
+    <div class="welcome-footer-note">
+       Web hoàn toàn phi lợi nhuận, mong rằng mọi người sẽ có cho mình những textfic hayyy và gayyyyy!
+    </div>
+
+    <button type="button" class="welcome-btn" onclick="closeWelcomeModal()">Mình đã đọc &amp; đồng ý</button>
   </div>
 </div>
 <script>
