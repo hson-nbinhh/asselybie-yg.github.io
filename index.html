@@ -1973,6 +1973,42 @@
     color: #15803d !important;
     border: 1px solid #bbf7d0 !important;
   }
+      /* THANH CUỘN (SCROLLBAR) TÔNG SÁNG KHỚP VỚI NỀN TRẮNG */
+  * {
+    scrollbar-width: thin !important;
+    scrollbar-color: #cbd5e1 #f1f5f9 !important;
+  }
+  ::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f5f9 !important;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1 !important;
+    border-radius: 999px !important;
+    border: 2px solid #f1f5f9 !important;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8 !important;
+  }
+  ::-webkit-scrollbar-button:single-button {
+    background-color: #f1f5f9 !important;
+    display: block !important;
+    background-size: 7px !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    height: 12px !important;
+    width: 8px !important;
+  }
+  ::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100' fill='%2394a3b8'><polygon points='50,20 15,75 85,75'/></svg>") !important;
+  }
+  ::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100' fill='%2394a3b8'><polygon points='15,25 85,25 50,80'/></svg>") !important;
+  }
+
 </style>
 </head>
 <body>
