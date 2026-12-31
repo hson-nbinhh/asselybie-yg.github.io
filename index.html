@@ -2165,7 +2165,7 @@
   }
 
   /* QUẢN LÝ NHIỀU NHÓM & THÀNH VIÊN */
-    function renderGroupList() {
+      function renderGroupList() {
     var list = document.getElementById('groupList');
     if (!list) return;
     list.innerHTML = '';
@@ -2190,83 +2190,18 @@
         info.appendChild(span);
         div.appendChild(info);
 
-        var acts = document.createElement('div');
-        acts.style.cssText = 'display:flex;align-items:center;';
-
-        var editBtn = document.createElement('span');
-        editBtn.style.cssText = 'cursor:pointer;padding:0 4px;font-size:13px;';
-        editBtn.title = 'Đổi tên nhóm';
-        editBtn.textContent = '✏️';
-        editBtn.onclick = function(e) { e.stopPropagation(); renameGroup(grp.id); };
-        acts.appendChild(editBtn);
-
-        var avtBtn = document.createElement('span');
-        avtBtn.style.cssText = 'cursor:pointer;padding:0 4px;';
-        avtBtn.title = 'Đổi ảnh đại diện nhóm';
-        avtBtn.textContent = '🖼️';
-        avtBtn.onclick = function(e) { e.stopPropagation(); triggerChangeGroupAvt(grp.id); };
-        acts.appendChild(avtBtn);
-
         if (appState.groups.length > 1) {
           var del = document.createElement('span');
           del.style.cssText = 'color:#ff6b6b;cursor:pointer;padding:0 4px;';
           del.title = 'Xóa nhóm';
           del.textContent = '✕';
-          del.onclick = function(e) { e.stopPropagation(); removeGroup(grp.id); };
-          acts.appendChild(del);
+          del.onclick = function() { removeGroup(grp.id); };
+          div.appendChild(del);
         }
-
-        div.appendChild(acts);
         list.appendChild(div);
       })(appState.groups[i]);
     }
   }
-
-  function renameGroup(id) {
-    var target = appState.groups.find(function(g) { return g.id === id; });
-    if (!target) return;
-    var newName = prompt('Nhập tên mới cho nhóm:', target.name);
-    if (newName !== null && newName.trim() !== '') {
-      target.name = newName.trim();
-      if (target.avt && target.avt.indexOf('data:image/svg+xml') === 0) {
-        target.avt = makeSvgAvatar(target.name, '#0068ff');
-      }
-      loadActiveRoomUI();
-      renderGroupList();
-      saveState();
-    }
-  }
-
-  var editingGroupAvtId = null;
-
-  function triggerChangeGroupAvt(id) {
-    editingGroupAvtId = id;
-    var picker = document.getElementById('quickGroupAvtPicker');
-    if (!picker) {
-      picker = document.createElement('input');
-      picker.type = 'file';
-      picker.id = 'quickGroupAvtPicker';
-      picker.accept = 'image/*';
-      picker.style.display = 'none';
-      picker.onchange = function(e) {
-        var file = e.target.files[0];
-        if (!file || !editingGroupAvtId) return;
-        compressAndSaveImage(file, 300, function(dataUrl) {
-          var target = appState.groups.find(function(g) { return g.id === editingGroupAvtId; });
-          if (target) {
-            target.avt = dataUrl;
-            loadActiveRoomUI();
-            renderGroupList();
-            saveState();
-          }
-          picker.value = '';
-        });
-      };
-      document.body.appendChild(picker);
-    }
-    picker.click();
-  }
-
 
   function selectGroup(id) {
     saveCurrentRoomHtml();
