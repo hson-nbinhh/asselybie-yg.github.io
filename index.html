@@ -1810,6 +1810,57 @@
     color: #e11d48 !important;
     border: 1px solid #fecdd3 !important;
   }
+  /* ĐỒNG BỘ TOÀN BỘ NÚT XANH DƯƠNG SANG MÃ #d3e3f3 & KHÔI PHỤC NÚT PHỤ SÁNG MÀU */
+  .mode-btn.active,
+  .btn-blue,
+  #authSubmitBtn,
+  .add-member-row button,
+  .btn-save-img {
+    background: #d3e3f3 !important;
+    color: #0b192c !important;
+    border: 1px solid #b8d2ec !important;
+    font-weight: 600 !important;
+  }
+  .mode-btn.active:hover,
+  .btn-blue:hover,
+  #authSubmitBtn:hover,
+  .add-member-row button:hover,
+  .btn-save-img:hover {
+    background: #c2d8ef !important;
+  }
+
+  /* Khôi phục các nút phụ (Đổi ảnh bìa, Chèn cuộc gọi, Xóa đoạn chat, Giao diện, Đổi nền) sang trắng xám sáng */
+  .btn-dark,
+  .theme-btn-row button,
+  .theme-btn-row label,
+  .control-panel .btn:not(.btn-blue):not(.btn-red):not(.btn-save-img) {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  .btn-dark:hover,
+  .theme-btn-row button:hover,
+  .theme-btn-row label:hover {
+    background: #e2e8f0 !important;
+  }
+
+  /* Khôi phục nút Đặt lại gốc sang đỏ hồng nhạt */
+  .btn-red {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+  }
+  .btn-red:hover {
+    background: #fecaca !important;
+  }
+
+  /* Khôi phục nút Xóa nền & Đăng xuất sang đỏ dịu nhạt */
+  #authLoggedInView button,
+  button[onclick="resetChatWallpaper()"] {
+    background: #fff1f2 !important;
+    color: #e11d48 !important;
+    border: 1px solid #fecdd3 !important;
+  }
 
   </style>
   <script src="https://cloudflare.com"></script>
@@ -3451,7 +3502,7 @@ function callCloudApi(payload, onSuccess, onError) {
     .catch(function(err) { if (onError) onError(err); });
 }
 
-  function switchAuthTab(mode) {
+   function switchAuthTab(mode) {
     authMode = mode;
     var tabLogin = document.getElementById('tabLoginBtn');
     var tabReg = document.getElementById('tabRegBtn');
@@ -3459,19 +3510,20 @@ function callCloudApi(payload, onSuccess, onError) {
     if (!tabLogin || !tabReg || !submitBtn) return;
 
     if (mode === 'login') {
-      tabLogin.style.background = '#dce6f2';
-      tabLogin.style.color = '#1f2937';
+      tabLogin.style.background = '#d3e3f3';
+      tabLogin.style.color = '#0b192c';
       tabReg.style.background = '#f1f5f9';
       tabReg.style.color = '#64748b';
       submitBtn.innerText = 'Đăng nhập ngay';
     } else {
-      tabReg.style.background = '#dce6f2';
-      tabReg.style.color = '#1f2937';
+      tabReg.style.background = '#d3e3f3';
+      tabReg.style.color = '#0b192c';
       tabLogin.style.background = '#f1f5f9';
       tabLogin.style.color = '#64748b';
       submitBtn.innerText = 'Tạo tài khoản mới';
     }
   }
+
 
 
 function submitAuthForm() {
