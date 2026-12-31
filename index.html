@@ -1879,16 +1879,6 @@
     }
   }
 
-    function getCurrentRoomWallpaper() {
-    if (appState.chatMode === 'group') {
-      var grp = getActiveGroup();
-      return (grp && grp.wallpaper) ? grp.wallpaper : '';
-    } else {
-      var partner = getActivePartner();
-      return (partner && partner.wallpaper) ? partner.wallpaper : '';
-    }
-  }
-
   function applyThemeAndWallpaper() {
     var phone = document.getElementById('captureArea');
     var chatBody = document.getElementById('chatBody');
@@ -1922,10 +1912,10 @@
     }
   }
 
-  function uploadChatWallpaper(event) {
+    function uploadChatWallpaper(event) {
     var file = event.target.files[0];
     if (!file) return;
-    compressAndSaveImage(file, 720, function(dataUrl) {
+    compressAndSaveImage(file, 480, function(dataUrl) {
       if (appState.chatMode === 'group') {
         var grp = getActiveGroup();
         if (grp) grp.wallpaper = dataUrl;
@@ -1938,6 +1928,7 @@
       event.target.value = '';
     });
   }
+
 
    function resetChatWallpaper() {
     appState.wallpaper = '';
@@ -3139,34 +3130,48 @@ saveState = function() {
   }
 };
 
-function syncPullFromDrive(isSilent) {
-  var loggedUser = localStorage.getItem(CURRENT_USER_KEY);
-  if (!loggedUser) return;
+  function syncPullFromDrive(isSilent) {
+    var loggedUser = localStorage.getItem(CURRENT_USER_KEY);
+    if (!loggedUser) return;
 
-  var badge = document.getElementById('saveBadge');
-  if (!isSilent && badge) badge.innerText = '⏳ Đang tải từ Drive...';
+    var badge = document.getElementById('saveBadge');
+    if (!isSilent && badge) badge.innerText = '⏳ Đang tải từ Drive...';
 
-  callCloudApi(
-    { action: 'load', username: loggedUser },
-    function(res) {
-      var cloudJson = res && res.data ? res.data : '';
-      if (cloudJson && cloudJson !== lastSyncedJson && cloudJson !== localStorage.getItem(STORAGE_KEY)) {
-        lastSyncedJson = cloudJson;
-        localStorage.setItem(STORAGE_KEY, cloudJson);
-        var parsed = JSON.parse(cloudJson);
-        for (var key in parsed) {
-          appState[key] = parsed[key];
+    callCloudApi(
+      { action: 'load', username: loggedUser },
+      function(res) {
+        var cloudJson = res && res.data ? res.data : '';
+        if (cloudJson && cloudJson !== lastSyncedJson && cloudJson !== localStorage.getItem(STORAGE_KEY)) {
+          var oldPartnerWp = {};
+          var oldGroupWp = {};
+          appState.accounts.forEach(function(a) { if (a.wallpaper) oldPartnerWp[a.id] = a.wallpaper; });
+          appState.groups.forEach(function(g) { if (g.wallpaper) oldGroupWp[g.id] = g.wallpaper; });
+
+          lastSyncedJson = cloudJson;
+          localStorage.setItem(STORAGE_KEY, cloudJson);
+          var parsed = JSON.parse(cloudJson);
+          for (var key in parsed) {
+            appState[key] = parsed[key];
+          }
+
+          appState.accounts.forEach(function(a) {
+            if (!a.wallpaper && oldPartnerWp[a.id]) a.wallpaper = oldPartnerWp[a.id];
+          });
+          appState.groups.forEach(function(g) {
+            if (!g.wallpaper && oldGroupWp[g.id]) g.wallpaper = oldGroupWp[g.id];
+          });
+
+          applyThemeAndWallpaper();
+          setChatMode(appState.chatMode, true);
         }
-        applyThemeAndWallpaper();
-        setChatMode(appState.chatMode, true);
+        if (!isSilent && badge) badge.innerText = '☁️ Đã đồng bộ Drive';
+      },
+      function() {
+        if (!isSilent && badge) badge.innerText = '⚠️ Lỗi tải Drive';
       }
-      if (!isSilent && badge) badge.innerText = '☁️ Đã đồng bộ Drive';
-    },
-    function() {
-      if (!isSilent && badge) badge.innerText = '⚠️ Lỗi tải Drive';
-    }
-  );
-}
+    );
+  }
+
 
 window.onload = function() {
   loadState();
