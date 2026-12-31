@@ -3395,7 +3395,7 @@ function callCloudApi(payload, onSuccess, onError) {
     .catch(function(err) { if (onError) onError(err); });
 }
 
-    function switchAuthTab(mode) {
+  function switchAuthTab(mode) {
     authMode = mode;
     var tabLogin = document.getElementById('tabLoginBtn');
     var tabReg = document.getElementById('tabRegBtn');
@@ -3403,19 +3403,20 @@ function callCloudApi(payload, onSuccess, onError) {
     if (!tabLogin || !tabReg || !submitBtn) return;
 
     if (mode === 'login') {
-      tabLogin.style.background = '#bae6fd';
-      tabLogin.style.color = '#0369a1';
+      tabLogin.style.background = '#dce6f2';
+      tabLogin.style.color = '#1f2937';
       tabReg.style.background = '#f1f5f9';
       tabReg.style.color = '#64748b';
       submitBtn.innerText = 'Đăng nhập ngay';
     } else {
-      tabReg.style.background = '#bae6fd';
-      tabReg.style.color = '#0369a1';
+      tabReg.style.background = '#dce6f2';
+      tabReg.style.color = '#1f2937';
       tabLogin.style.background = '#f1f5f9';
       tabLogin.style.color = '#64748b';
       submitBtn.innerText = 'Tạo tài khoản mới';
     }
   }
+
 
 function submitAuthForm() {
   var userInp = document.getElementById('authUsername');
