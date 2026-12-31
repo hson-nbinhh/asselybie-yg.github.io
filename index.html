@@ -1939,7 +1939,7 @@
     });
   }
 
-  function resetChatWallpaper() {
+   function resetChatWallpaper() {
     appState.wallpaper = '';
     if (appState.chatMode === 'group') {
       var grp = getActiveGroup();
@@ -1948,52 +1948,22 @@
       var partner = getActivePartner();
       if (partner) partner.wallpaper = '';
     }
-    applyThemeAndWallpaper();
-    saveState();
-  }
 
-  function resetChatWallpaper() {
-    appState.wallpaper = '';
-    if (appState.chatMode === 'group') {
-      var grp = getActiveGroup();
-      if (grp) grp.wallpaper = '';
-    } else {
-      var partner = getActivePartner();
-      if (partner) partner.wallpaper = '';
-    }
-    applyThemeAndWallpaper();
-    saveState();
-  }
+    var wpLayer = document.getElementById('customWallpaperLayer');
+    if (wpLayer) wpLayer.remove();
 
-  function resetChatWallpaper() {
-    appState.wallpaper = '';
-    if (appState.chatMode === 'group') {
-      var grp = getActiveGroup();
-      if (grp) grp.wallpaper = '';
-    } else {
-      var partner = getActivePartner();
-      if (partner) partner.wallpaper = '';
-    }
-    applyThemeAndWallpaper();
-    saveState();
-  }
-
-    function resetChatWallpaper() {
-    appState.wallpaper = '';
-    if (appState.chatMode === 'group') {
-      var grp = getActiveGroup();
-      if (grp) grp.wallpaper = '';
-    } else {
-      var partner = getActivePartner();
-      if (partner) partner.wallpaper = '';
-    }
     var chatBody = document.getElementById('chatBody');
     if (chatBody) {
       chatBody.classList.remove('has-wallpaper');
-      chatBody.style.backgroundImage = 'none';
+      chatBody.style.removeProperty('background');
+      chatBody.style.removeProperty('background-color');
+      chatBody.style.removeProperty('background-image');
     }
+
+    applyThemeAndWallpaper();
     saveState();
   }
+
 
   function setChatMode(mode, skipSave) {
     if (!skipSave) saveCurrentRoomHtml();
