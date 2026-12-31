@@ -2165,24 +2165,108 @@
   }
 
   /* QUẢN LÝ NHIỀU NHÓM & THÀNH VIÊN */
-  function renderGroupList() {
+    function renderGroupList() {
     var list = document.getElementById('groupList');
     if (!list) return;
     list.innerHTML = '';
     for (var i = 0; i < appState.groups.length; i++) {
-      var grp = appState.groups[i];
-      var isSelected = appState.activeGroupId === grp.id;
-      var div = document.createElement('div');
-      div.className = 'group-item ' + (isSelected ? 'selected' : '');
+      (function(grp) {
+        var isSelected = appState.activeGroupId === grp.id;
+        var div = document.createElement('div');
+        div.className = 'group-item ' + (isSelected ? 'selected' : '');
 
-      var delBtn = appState.groups.length > 1
-        ? '<span style="color:#ff6b6b;cursor:pointer;padding:0 4px;" title="Xóa nhóm" onclick="removeGroup(\'' + grp.id + '\')">✕</span>'
-        : '';
+        var info = document.createElement('div');
+        info.className = 'group-info';
+        info.onclick = function() { selectGroup(grp.id); };
 
-      div.innerHTML = '<div class="group-info" onclick="selectGroup(\'' + grp.id + '\')"><img src="' + grp.avt + '"><span style="color:#fff;font-size:13px;">' + escapeHtml(grp.name) + '</span></div>' + delBtn;
-      list.appendChild(div);
+        var img = document.createElement('img');
+        img.src = grp.avt;
+        var span = document.createElement('span');
+        span.style.color = '#fff';
+        span.style.fontSize = '13px';
+        span.textContent = grp.name;
+
+        info.appendChild(img);
+        info.appendChild(span);
+        div.appendChild(info);
+
+        var acts = document.createElement('div');
+        acts.style.cssText = 'display:flex;align-items:center;';
+
+        var editBtn = document.createElement('span');
+        editBtn.style.cssText = 'cursor:pointer;padding:0 4px;font-size:13px;';
+        editBtn.title = 'Đổi tên nhóm';
+        editBtn.textContent = '✏️';
+        editBtn.onclick = function(e) { e.stopPropagation(); renameGroup(grp.id); };
+        acts.appendChild(editBtn);
+
+        var avtBtn = document.createElement('span');
+        avtBtn.style.cssText = 'cursor:pointer;padding:0 4px;';
+        avtBtn.title = 'Đổi ảnh đại diện nhóm';
+        avtBtn.textContent = '🖼️';
+        avtBtn.onclick = function(e) { e.stopPropagation(); triggerChangeGroupAvt(grp.id); };
+        acts.appendChild(avtBtn);
+
+        if (appState.groups.length > 1) {
+          var del = document.createElement('span');
+          del.style.cssText = 'color:#ff6b6b;cursor:pointer;padding:0 4px;';
+          del.title = 'Xóa nhóm';
+          del.textContent = '✕';
+          del.onclick = function(e) { e.stopPropagation(); removeGroup(grp.id); };
+          acts.appendChild(del);
+        }
+
+        div.appendChild(acts);
+        list.appendChild(div);
+      })(appState.groups[i]);
     }
   }
+
+  function renameGroup(id) {
+    var target = appState.groups.find(function(g) { return g.id === id; });
+    if (!target) return;
+    var newName = prompt('Nhập tên mới cho nhóm:', target.name);
+    if (newName !== null && newName.trim() !== '') {
+      target.name = newName.trim();
+      if (target.avt && target.avt.indexOf('data:image/svg+xml') === 0) {
+        target.avt = makeSvgAvatar(target.name, '#0068ff');
+      }
+      loadActiveRoomUI();
+      renderGroupList();
+      saveState();
+    }
+  }
+
+  var editingGroupAvtId = null;
+
+  function triggerChangeGroupAvt(id) {
+    editingGroupAvtId = id;
+    var picker = document.getElementById('quickGroupAvtPicker');
+    if (!picker) {
+      picker = document.createElement('input');
+      picker.type = 'file';
+      picker.id = 'quickGroupAvtPicker';
+      picker.accept = 'image/*';
+      picker.style.display = 'none';
+      picker.onchange = function(e) {
+        var file = e.target.files[0];
+        if (!file || !editingGroupAvtId) return;
+        compressAndSaveImage(file, 300, function(dataUrl) {
+          var target = appState.groups.find(function(g) { return g.id === editingGroupAvtId; });
+          if (target) {
+            target.avt = dataUrl;
+            loadActiveRoomUI();
+            renderGroupList();
+            saveState();
+          }
+          picker.value = '';
+        });
+      };
+      document.body.appendChild(picker);
+    }
+    picker.click();
+  }
+
 
   function selectGroup(id) {
     saveCurrentRoomHtml();
