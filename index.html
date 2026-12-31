@@ -1570,6 +1570,190 @@
   ::-webkit-scrollbar-button:single-button:vertical:increment {
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100' fill='%238e8e8e'><polygon points='15,25 85,25 50,80'/></svg>");
   }
+  /* GIAO DIỆN NỀN TRẮNG SÁNG & TÔNG XANH PASTEL GIỐNG ẢNH 1 */
+  body {
+    background-color: #f4f7fa !important;
+    color: #1e293b !important;
+  }
+
+  /* Bảng điều khiển bên trái màu trắng, viền xám nhạt */
+  .control-panel {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06) !important;
+  }
+  .panel-header {
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+  .panel-header h3 {
+    color: #0f172a !important;
+  }
+  .control-group label {
+    color: #64748b !important;
+  }
+
+  /* Các khung phụ & danh sách tài khoản/nhóm sang nền xám trắng nhẹ */
+  .member-list,
+  .group-member-manager,
+  .theme-control-box,
+  #authLoggedOutView,
+  #authLoggedInView {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+  .control-panel > div[style*="background:#1c1d1e"],
+  .control-panel div[style*="background:#1c1d1e"] {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #1e293b !important;
+  }
+
+  /* Ô nhập liệu & Select */
+  .control-group input[type="text"],
+  .control-group input[type="password"],
+  .control-group select,
+  #authUsername,
+  #authPassword {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+  .control-group input::placeholder,
+  #authUsername::placeholder,
+  #authPassword::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Danh sách từng dòng tài khoản / nhóm */
+  .member-item,
+  .group-item {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #1e293b !important;
+  }
+  .member-item span,
+  .group-item span,
+  #currentUserNameDisplay,
+  #authLoggedInView div {
+    color: #1e293b !important;
+  }
+  .member-item.selected,
+  .group-item.selected {
+    background: #e0f2fe !important;
+    border-color: #7dd3fc !important;
+  }
+
+  /* Thanh chuyển chế độ Chat 1-1 / Chat Nhóm */
+  .mode-switch {
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+  .mode-btn {
+    color: #64748b !important;
+  }
+  .mode-btn.active {
+    background: #bae6fd !important;
+    color: #0369a1 !important;
+  }
+
+    /* Các nút xanh đậm (Tạo, Gửi ảnh, Xem Profile, Đăng nhập) -> Xanh xám nhạt */
+  .btn-blue,
+  #authSubmitBtn,
+  .add-member-row button {
+    background: #e6eef8 !important;
+    color: #1f2937 !important;
+    border: 1px solid #cbd8e8 !important;
+  }
+  .btn-blue:hover,
+  #authSubmitBtn:hover {
+    background: #d8e3f0 !important;
+  }
+
+  /* Các nút phụ (Ảnh, Đổi ảnh bìa, Chèn cuộc gọi, Giao diện, Đổi nền) */
+  .btn-dark,
+  .theme-btn-row button,
+  .theme-btn-row label,
+  .control-panel .btn:not(.btn-blue):not(.btn-red):not(.btn-save-img {
+    background: #d8e3f0 !important;
+    color: #111827 !important;
+    border: 1px solid #c5d4e6 !important;
+    border-radius: 16px !important;
+    font-weight: 600 !important;
+  }
+
+  .btn-dark:hover,
+  .theme-btn-row button:hover,
+  .theme-btn-row label:hover {
+    background: #e2e8f0 !important;
+  }
+
+  /* Nút Lưu ảnh đoạn chat về máy -> Xanh dương nhạt bo tròn giống nút "Lưu dưới dạng PNG" hình 1 */
+  .btn-save-img {
+    background: #cbe4f9 !important;
+    color: #1e3a5f !important;
+    border: 1px solid #a5d0f5 !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+  }
+  .btn-save-img:hover {
+    background: #b5d8f7 !important;
+  }
+
+  /* Nút Đặt lại gốc -> Đỏ nhạt pastel */
+  .btn-red {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+  }
+  .btn-red:hover {
+    background: #fecaca !important;
+  }
+
+  /* Nút Đăng xuất & Xóa nền chữ đỏ dịu */
+  #authLoggedInView button,
+  button[onclick="resetChatWallpaper()"] {
+    background: #fff1f2 !important;
+    color: #e11d48 !important;
+    border: 1px solid #fecdd3 !important;
+  }
+  /* MÀU XANH XÁM PASTEL GIỐNG HỆT HÌNH 1 */
+  .mode-btn.active {
+    background: #dce6f2 !important;
+    color: #1f2937 !important;
+  }
+
+  /* Các nút hành động (Tạo, Gửi ảnh, Xem Profile, Đăng nhập) -> Xanh xám nhạt */
+  .btn-blue,
+  #authSubmitBtn,
+  .add-member-row button {
+    background: #e6eef8 !important;
+    color: #1f2937 !important;
+    border: 1px solid #cbd8e8 !important;
+  }
+  .btn-blue:hover,
+  #authSubmitBtn:hover {
+    background: #d8e3f0 !important;
+  }
+
+  /* Nút Lưu ảnh đoạn chat về máy -> Xanh xám chuẩn hình 1, bo góc 16px gọn gàng */
+  .btn-save-img {
+    background: #d8e3f0 !important;
+    color: #111827 !important;
+    border: 1px solid #c5d4e6 !important;
+    border-radius: 16px !important;
+    font-weight: 600 !important;
+  }
+  .btn-save-img:hover {
+    background: #cbd8e8 !important;
+  }
+
+  /* Mục tài khoản / nhóm đang được chọn */
+  .member-item.selected,
+  .group-item.selected {
+    background: #e6eef8 !important;
+    border-color: #b8cae0 !important;
+  }
 
   </style>
   <script src="https://cloudflare.com"></script>
@@ -3211,29 +3395,27 @@ function callCloudApi(payload, onSuccess, onError) {
     .catch(function(err) { if (onError) onError(err); });
 }
 
-function switchAuthTab(mode) {
-  authMode = mode;
-  var tabLogin = document.getElementById('tabLoginBtn');
-  var tabReg = document.getElementById('tabRegBtn');
-  var submitBtn = document.getElementById('authSubmitBtn');
-  if (!tabLogin || !tabReg || !submitBtn) return;
+    function switchAuthTab(mode) {
+    authMode = mode;
+    var tabLogin = document.getElementById('tabLoginBtn');
+    var tabReg = document.getElementById('tabRegBtn');
+    var submitBtn = document.getElementById('authSubmitBtn');
+    if (!tabLogin || !tabReg || !submitBtn) return;
 
-  if (mode === 'login') {
-    tabLogin.style.background = '#0068ff';
-    tabLogin.style.color = '#fff';
-    tabReg.style.background = '#2c2d2e';
-    tabReg.style.color = '#b0b3b8';
-    submitBtn.innerText = 'Đăng nhập ngay';
-    submitBtn.style.background = '#0068ff';
-  } else {
-    tabReg.style.background = '#059669';
-    tabReg.style.color = '#fff';
-    tabLogin.style.background = '#2c2d2e';
-    tabLogin.style.color = '#b0b3b8';
-    submitBtn.innerText = 'Tạo tài khoản mới';
-    submitBtn.style.background = '#059669';
+    if (mode === 'login') {
+      tabLogin.style.background = '#bae6fd';
+      tabLogin.style.color = '#0369a1';
+      tabReg.style.background = '#f1f5f9';
+      tabReg.style.color = '#64748b';
+      submitBtn.innerText = 'Đăng nhập ngay';
+    } else {
+      tabReg.style.background = '#bae6fd';
+      tabReg.style.color = '#0369a1';
+      tabLogin.style.background = '#f1f5f9';
+      tabLogin.style.color = '#64748b';
+      submitBtn.innerText = 'Tạo tài khoản mới';
+    }
   }
-}
 
 function submitAuthForm() {
   var userInp = document.getElementById('authUsername');
