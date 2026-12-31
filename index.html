@@ -1537,6 +1537,40 @@
   .welcome-btn:hover {
     background: #0056d6;
   }
+      /* TÙY CHỈNH THANH CUỘN (SCROLLBAR) NỀN TỐI BO TRÒN GIỐNG ẢNH 3 */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #2b2b2b;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #8e8e8e;
+    border-radius: 999px;
+    border: 2px solid #2b2b2b;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+  ::-webkit-scrollbar-button:single-button {
+    background-color: #2b2b2b;
+    display: block;
+    background-size: 8px;
+    background-repeat: no-repeat;
+    background-position: center;
+    height: 14px;
+    width: 10px;
+  }
+  /* Mũi tên lên */
+  ::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100' fill='%238e8e8e'><polygon points='50,20 15,75 85,75'/></svg>");
+  }
+  /* Mũi tên xuống */
+  ::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100' fill='%238e8e8e'><polygon points='15,25 85,25 50,80'/></svg>");
+  }
+
   </style>
   <script src="https://cloudflare.com"></script>
 </head>
