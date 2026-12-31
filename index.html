@@ -1925,6 +1925,55 @@
 
   </style>
   <script src="https://cloudflare.com"></script>
+  <style>
+  /* ÉP ĐỔI MÀU TOÀN BỘ NÚT SANG GIAO DIỆN SÁNG & MÃ #d3e3f3 */
+  body .control-panel .mode-btn.active,
+  body .control-panel .btn-blue,
+  body .control-panel #authSubmitBtn,
+  body .control-panel .add-member-row button,
+  body .control-panel .btn-save-img {
+    background: #d3e3f3 !important;
+    background-image: none !important;
+    color: #0b192c !important;
+    border: 1px solid #b8d2ec !important;
+    font-weight: 600 !important;
+  }
+
+  /* Toàn bộ nút tối màu (Chèn cuộc gọi, Đổi ảnh bìa, Xóa đoạn chat, Giao diện, Đổi nền) -> Xám trắng sáng */
+  body .control-panel .btn-dark,
+  body .control-panel .theme-btn-row button,
+  body .control-panel .theme-btn-row label,
+  body .control-panel button.btn:not(.btn-blue):not(.btn-red):not(.btn-save-img) {
+    background: #f1f5f9 !important;
+    background-image: none !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  /* Riêng nút Đặt lại gốc -> Đỏ hồng nhạt */
+  body .control-panel .btn-red {
+    background: #fee2e2 !important;
+    background-image: none !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+  }
+
+  /* Riêng nút Xóa nền & Đăng xuất -> Đỏ dịu nhạt */
+  body .control-panel #authLoggedInView button,
+  body .control-panel button[onclick="resetChatWallpaper()"] {
+    background: #fff1f2 !important;
+    background-image: none !important;
+    color: #e11d48 !important;
+    border: 1px solid #fecdd3 !important;
+  }
+
+  /* Riêng huy hiệu Đã lưu tự động -> Xanh lá nhạt */
+  body .control-panel .save-badge {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+    border: 1px solid #bbf7d0 !important;
+  }
+</style>
 </head>
 <body>
 
