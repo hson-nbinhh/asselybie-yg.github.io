@@ -645,9 +645,9 @@
   .phone-frame.dark-mode .msg-time {
     color: #b0b8c4 !important;
   }
-  .phone-frame.dark-mode .call-box {
-    background: #262626 !important;
-    color: #ffffff !important;
+    .phone-frame.dark-mode .call-box {
+    background: transparent !important;
+    color: #f1f3f5 !important;
   }
 
   /* TÙY CHỈNH HÌNH NỀN ĐOẠN CHAT */
@@ -2751,13 +2751,55 @@
             var bw = br.width;
             var bh = br.height;
 
-            var chatImg = bubble.querySelector('.msg-body-content img');
+                        var chatImg = bubble.querySelector('.msg-body-content img');
+            var callBox = bubble.querySelector('.call-box');
+
             if (bubble.classList.contains('img-bubble') && chatImg && chatImg.complete && chatImg.naturalWidth > 0) {
               ctx.save();
               roundRect(ctx, bx, by, bw, bh, 14);
               ctx.clip();
               ctx.drawImage(chatImg, bx, by, bw, bh);
               ctx.restore();
+            } else if (callBox) {
+              ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
+              roundRect(ctx, bx, by, bw, bh, 16);
+              ctx.fill();
+
+              var titleEl = callBox.querySelector('.call-title');
+              var subEl = callBox.querySelector('.call-sub');
+              var isMissed = titleEl && titleEl.classList.contains('missed-text');
+
+              ctx.fillStyle = isMissed ? 'rgba(239, 68, 68, 0.2)' : 'rgba(59, 130, 246, 0.2)';
+              ctx.beginPath();
+              ctx.arc(bx + 30, by + 27, 17, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = isMissed ? '#ef4444' : '#3b82f6';
+              ctx.font = '15px Arial, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('📞', bx + 30, by + 32);
+              ctx.textAlign = 'left';
+
+              ctx.fillStyle = isMissed ? '#f87171' : (isDark ? '#f1f3f5' : '#111111');
+              ctx.font = 'bold 14px Arial, sans-serif';
+              ctx.fillText(titleEl ? titleEl.innerText : 'Cuộc gọi', bx + 55, by + 24);
+
+              ctx.fillStyle = isDark ? '#9ca3af' : '#6b7280';
+              ctx.font = '12px Arial, sans-serif';
+              ctx.fillText(subEl ? subEl.innerText : '', bx + 55, by + 41);
+
+              ctx.strokeStyle = 'rgba(128, 128, 128, 0.25)';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(bx + 12, by + bh - 30);
+              ctx.lineTo(bx + bw - 12, by + bh - 30);
+              ctx.stroke();
+
+              ctx.fillStyle = isDark ? '#60a5fa' : '#3b82f6';
+              ctx.font = 'bold 12px Arial, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('GỌI LẠI', bx + bw / 2, by + bh - 11);
+              ctx.textAlign = 'left';
             } else {
               var contentEl = bubble.querySelector('.msg-body-content');
               var msgText = contentEl ? contentEl.innerText : '';
