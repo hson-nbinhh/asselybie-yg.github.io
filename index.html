@@ -2036,6 +2036,34 @@
     border: 5px solid #9CA3AF !important;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
   }
+  /* GIAO DIỆN ĐÊM (DARK MODE) CHO MÀN HÌNH PROFILE */
+  .phone-frame.dark-mode .profile-screen {
+    background: #141518 !important;
+  }
+  .phone-frame.dark-mode .profile-main,
+  .phone-frame.dark-mode .profile-info-list {
+    background: #1c1e22 !important;
+    border-color: #2a2d34 !important;
+  }
+  .phone-frame.dark-mode .profile-name,
+  .phone-frame.dark-mode .p-info-val {
+    color: #f1f3f5 !important;
+  }
+  .phone-frame.dark-mode .profile-bio,
+  .phone-frame.dark-mode .p-info-label,
+  .phone-frame.dark-mode .p-act-item {
+    color: #9ca3af !important;
+  }
+  .phone-frame.dark-mode .p-act-circle {
+    background: #26282c !important;
+    color: #60a5fa !important;
+  }
+  .phone-frame.dark-mode .p-info-row {
+    border-bottom-color: #2a2d34 !important;
+  }
+  .phone-frame.dark-mode .profile-avt {
+    border-color: #1c1e22 !important;
+  }
 
 </style>
 </head>
@@ -2150,6 +2178,24 @@
     </div>
     <input type="text" id="profBio" value="Sống đơn giản cho đời thanh thản ✨" placeholder="Tiểu sử (Bio)" oninput="updateProfileFields()">
     <input type="text" id="profDob" value="15/08/2002" placeholder="Ngày sinh" oninput="updateProfileFields()">
+    <div class="row-2">
+  <input type="text" id="profGender" placeholder="Giới tính (Nam/Nữ)..." oninput="updateProfileFields()">
+  <input type="text" id="profPhone" placeholder="Số điện thoại..." oninput="updateProfileFields()">
+</div>
+
+<!-- Căn chỉnh vị trí ảnh bìa & avatar -->
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#475569;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+    <span style="min-width:68px;font-weight:600;">Căn ảnh bìa:</span>
+    <span>Ngang</span><input type="range" id="coverPosX" min="0" max="100" value="50" style="flex:1;" oninput="updateImagePositions()">
+    <span>Dọc</span><input type="range" id="coverPosY" min="0" max="100" value="50" style="flex:1;" oninput="updateImagePositions()">
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+    <span style="min-width:68px;font-weight:600;">Căn Avatar:</span>
+    <span>Ngang</span><input type="range" id="avtPosX" min="0" max="100" value="50" style="flex:1;" oninput="updateImagePositions()">
+    <span>Dọc</span><input type="range" id="avtPosY" min="0" max="100" value="50" style="flex:1;" oninput="updateImagePositions()">
+  </div>
+</div>
   </div>
 
   <div class="row-2">
@@ -2207,15 +2253,20 @@
         </div>
       </div>
     </div>
-    <div class="profile-info-list">
-      <div class="p-info-row">
-        <span class="p-info-label">Giới tính</span>
-        <span class="p-info-val" contenteditable="true">Nam</span>
-      </div>
-      <div class="p-info-row">
-        <span class="p-info-label">Ngày sinh</span>
-        <span class="p-info-val" id="displayDob" contenteditable="true">15/08/2002</span>
-      </div>
+   <div class="profile-info-list">
+  <div class="p-info-row">
+    <span class="p-info-label">Giới tính</span>
+    <span class="p-info-val" id="displayGender">Nam</span>
+  </div>
+  <div class="p-info-row">
+    <span class="p-info-label">Ngày sinh</span>
+    <span class="p-info-val" id="displayDob">15/08/2002</span>
+  </div>
+  <div class="p-info-row" id="rowPhoneProfile">
+    <span class="p-info-label">Điện thoại</span>
+    <span class="p-info-val" id="displayPhone">098••••678</span>
+  </div>
+</div>
       <div class="p-info-row" style="border:none;">
         <span class="p-info-label">Điện thoại</span>
         <span class="p-info-val" contenteditable="true">098••••678</span>
@@ -2623,6 +2674,31 @@
         document.getElementById('profileCover').style.backgroundImage = partner.cover ? "url('" + partner.cover + "')" : '';
         document.getElementById('chatBody').innerHTML = partner.chatHtml || DEFAULT_CHAT;
       }
+          var targetObj = (appState.chatMode === 'group') ? getActiveGroup() : getActivePartner();
+    if (targetObj) {
+      var cx = targetObj.coverPosX !== undefined ? targetObj.coverPosX : 50;
+      var cy = targetObj.coverPosY !== undefined ? targetObj.coverPosY : 50;
+      var ax = targetObj.avtPosX !== undefined ? targetObj.avtPosX : 50;
+      var ay = targetObj.avtPosY !== undefined ? targetObj.avtPosY : 50;
+
+      if (document.getElementById('coverPosX')) document.getElementById('coverPosX').value = cx;
+      if (document.getElementById('coverPosY')) document.getElementById('coverPosY').value = cy;
+      if (document.getElementById('avtPosX')) document.getElementById('avtPosX').value = ax;
+      if (document.getElementById('avtPosY')) document.getElementById('avtPosY').value = ay;
+
+      document.getElementById('profileCover').style.backgroundPosition = cx + '% ' + cy + '%';
+      document.getElementById('profileAvt').style.objectPosition = ax + '% ' + ay + '%';
+      document.getElementById('headerAvatar').style.objectPosition = ax + '% ' + ay + '%';
+
+      if (appState.chatMode === '1v1') {
+        var gVal = targetObj.gender || 'Nam';
+        var pVal = targetObj.phone || '098••••678';
+        if (document.getElementById('profGender')) document.getElementById('profGender').value = gVal;
+        if (document.getElementById('profPhone')) document.getElementById('profPhone').value = pVal;
+        if (document.getElementById('displayGender')) document.getElementById('displayGender').innerText = gVal;
+        if (document.getElementById('displayPhone')) document.getElementById('displayPhone').innerText = pVal;
+      }
+    }
     }
     applyThemeAndWallpaper();
     var chatBody = document.getElementById('chatBody');
@@ -3606,23 +3682,55 @@ function uploadCover(event) {
   });
 }
 
-function updateProfileFields() {
-  var bioVal = document.getElementById('profBio').value;
-  var dobVal = document.getElementById('profDob').value;
-  if (appState.chatMode === 'group') {
-    var grp = getActiveGroup();
-    if (grp) grp.bio = bioVal;
-  } else {
-    var partner = getActivePartner();
-    if (partner) {
-      partner.bio = bioVal;
-      partner.dob = dobVal;
+  function updateImagePositions() {
+    var cx = document.getElementById('coverPosX') ? document.getElementById('coverPosX').value : 50;
+    var cy = document.getElementById('coverPosY') ? document.getElementById('coverPosY').value : 50;
+    var ax = document.getElementById('avtPosX') ? document.getElementById('avtPosX').value : 50;
+    var ay = document.getElementById('avtPosY') ? document.getElementById('avtPosY').value : 50;
+
+    var coverEl = document.getElementById('profileCover');
+    var profAvt = document.getElementById('profileAvt');
+    var headAvt = document.getElementById('headerAvatar');
+
+    if (coverEl) coverEl.style.backgroundPosition = cx + '% ' + cy + '%';
+    if (profAvt) profAvt.style.objectPosition = ax + '% ' + ay + '%';
+    if (headAvt) headAvt.style.objectPosition = ax + '% ' + ay + '%';
+
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) { grp.coverPosX = cx; grp.coverPosY = cy; grp.avtPosX = ax; grp.avtPosY = ay; }
+    } else {
+      var partner = getActivePartner();
+      if (partner) { partner.coverPosX = cx; partner.coverPosY = cy; partner.avtPosX = ax; partner.avtPosY = ay; }
     }
+    saveState();
   }
-  document.getElementById('displayBio').innerText = bioVal;
-  document.getElementById('displayDob').innerText = dobVal;
-  saveState();
-}
+
+  function updateProfileFields() {
+    var bioVal = document.getElementById('profBio').value;
+    var dobVal = document.getElementById('profDob').value;
+    var genderVal = document.getElementById('profGender') ? document.getElementById('profGender').value : 'Nam';
+    var phoneVal = document.getElementById('profPhone') ? document.getElementById('profPhone').value : '098••••678';
+
+    if (appState.chatMode === 'group') {
+      var grp = getActiveGroup();
+      if (grp) grp.bio = bioVal;
+    } else {
+      var partner = getActivePartner();
+      if (partner) {
+        partner.bio = bioVal;
+        partner.dob = dobVal;
+        partner.gender = genderVal;
+        partner.phone = phoneVal;
+      }
+    }
+    document.getElementById('displayBio').innerText = bioVal;
+    document.getElementById('displayDob').innerText = dobVal;
+    if (document.getElementById('displayGender')) document.getElementById('displayGender').innerText = genderVal;
+    if (document.getElementById('displayPhone')) document.getElementById('displayPhone').innerText = phoneVal;
+    saveState();
+  }
+
 
 function clearChat() {
   document.getElementById('chatBody').innerHTML = DEFAULT_CHAT;
