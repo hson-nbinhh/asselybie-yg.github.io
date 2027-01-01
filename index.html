@@ -3336,6 +3336,176 @@
     if (btn) btn.innerHTML = '⏳ Đang xuất ảnh...';
 
     try {
+            var profScreen = document.getElementById('profileScreen');
+      if (profScreen && profScreen.style.display === 'flex') {
+        var W = target.clientWidth || 480;
+        var H = target.clientHeight || 880;
+        var scale = 2;
+        var canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = isDark ? '#141518' : '#f4f5f7';
+        ctx.fillRect(0, 0, W, H);
+
+        var coverH = 220;
+        var targetObj = (appState.chatMode === 'group') ? getActiveGroup() : getActivePartner();
+        var coverUrl = targetObj ? targetObj.cover : '';
+        var cx = (targetObj && targetObj.coverPosX !== undefined) ? targetObj.coverPosX / 100 : 0.5;
+        var cy = (targetObj && targetObj.coverPosY !== undefined) ? targetObj.coverPosY / 100 : 0.5;
+        var ax = (targetObj && targetObj.avtPosX !== undefined) ? targetObj.avtPosX / 100 : 0.5;
+        var ay = (targetObj && targetObj.avtPosY !== undefined) ? targetObj.avtPosY / 100 : 0.5;
+
+        function drawRestOfProfile() {
+          // Mũi tên quay lại trên ảnh bìa
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.beginPath();
+          ctx.arc(36, 36, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(40, 29);
+          ctx.lineTo(32, 36);
+          ctx.lineTo(40, 43);
+          ctx.stroke();
+
+          // Nền trắng/tối phần thông tin chính
+          var mainH = 215;
+          ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
+          ctx.fillRect(0, coverH, W, mainH);
+
+          // Avatar tròn có viền & căn góc objectPosition
+          var avtImg = document.getElementById('profileAvt');
+          var avtR = 48;
+          var avtCx = W / 2;
+          var avtCy = coverH;
+          ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(avtCx, avtCy, avtR + 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (avtImg && avtImg.complete && avtImg.naturalWidth > 0) {
+            var iw = avtImg.naturalWidth;
+            var ih = avtImg.naturalHeight;
+            var sq = Math.min(iw, ih);
+            var sx = (iw - sq) * ax;
+            var sy = (ih - sq) * ay;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(avtCx, avtCy, avtR, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(avtImg, sx, sy, sq, sq, avtCx - avtR, avtCy - avtR, avtR * 2, avtR * 2);
+            ctx.restore();
+          }
+
+          // Tên & Bio
+          var pName = document.getElementById('profileName').innerText || '';
+          var pBio = document.getElementById('displayBio').innerText || '';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
+          ctx.font = 'bold 21px Arial, sans-serif';
+          ctx.fillText(pName, W / 2, coverH + 74);
+
+          ctx.fillStyle = isDark ? '#9ca3af' : '#666666';
+          ctx.font = '14px Arial, sans-serif';
+          ctx.fillText(pBio, W / 2, coverH + 98);
+
+          // 3 nút tròn Nhắn tin / Gọi thoại / Gọi video
+          var acts = [
+            { icon: '💬', label: 'Nhắn tin', x: W / 2 - 90 },
+            { icon: '📞', label: 'Gọi thoại', x: W / 2 },
+            { icon: '📹', label: 'Gọi video', x: W / 2 + 90 }
+          ];
+          acts.forEach(function(a) {
+            ctx.fillStyle = isDark ? '#26282c' : '#f0f4f8';
+            ctx.beginPath();
+            ctx.arc(a.x, coverH + 142, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = '18px Arial, sans-serif';
+            ctx.fillText(a.icon, a.x, coverH + 148);
+            ctx.fillStyle = isDark ? '#9ca3af' : '#333333';
+            ctx.font = '12.5px Arial, sans-serif';
+            ctx.fillText(a.label, a.x, coverH + 182);
+          });
+          ctx.textAlign = 'left';
+
+          // Danh sách thông tin Giới tính / Ngày sinh / Điện thoại
+          var listTop = coverH + mainH + 8;
+          ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
+          ctx.fillRect(0, listTop, W, H - listTop);
+
+          var rows = [
+            { label: 'Giới tính', val: document.getElementById('displayGender') ? document.getElementById('displayGender').innerText : 'Nam' },
+            { label: 'Ngày sinh', val: document.getElementById('displayDob') ? document.getElementById('displayDob').innerText : '' },
+            { label: 'Điện thoại', val: document.getElementById('displayPhone') ? document.getElementById('displayPhone').innerText : '' }
+          ];
+          rows.forEach(function(rw, idx) {
+            var ry = listTop + 34 + idx * 48;
+            ctx.fillStyle = isDark ? '#9ca3af' : '#777777';
+            ctx.font = '14.5px Arial, sans-serif';
+            ctx.fillText(rw.label, 20, ry);
+            ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
+            ctx.font = '600 14.5px Arial, sans-serif';
+            ctx.fillText(rw.val, 130, ry);
+            if (idx < rows.length - 1) {
+              ctx.strokeStyle = isDark ? '#2a2d34' : '#f0f0f0';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(20, ry + 18);
+              ctx.lineTo(W - 20, ry + 18);
+              ctx.stroke();
+            }
+          });
+
+          var link = document.createElement('a');
+          link.download = 'Zalo_Profile_' + pName.trim().replace(/\s+/g, '_') + '_' + Date.now() + '.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          if (btn) btn.innerHTML = oldText;
+        }
+
+        if (coverUrl) {
+          var cImg = new Image();
+          cImg.onload = function() {
+            var rImg = cImg.naturalWidth / cImg.naturalHeight;
+            var rBox = W / coverH;
+            var dw = rImg > rBox ? coverH * rImg : W;
+            var dh = rImg > rBox ? coverH : W / rImg;
+            var ox = -(dw - W) * cx;
+            var oy = -(dh - coverH) * cy;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, W, coverH);
+            ctx.clip();
+            ctx.drawImage(cImg, ox, oy, dw, dh);
+            ctx.restore();
+            drawRestOfProfile();
+          };
+          cImg.onerror = function() {
+            var grad = ctx.createLinearGradient(0, 0, W, coverH);
+            grad.addColorStop(0, '#0068ff');
+            grad.addColorStop(1, '#00c6ff');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, coverH);
+            drawRestOfProfile();
+          };
+          cImg.src = coverUrl;
+        } else {
+          var grad = ctx.createLinearGradient(0, 0, W, coverH);
+          grad.addColorStop(0, '#0068ff');
+          grad.addColorStop(1, '#00c6ff');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, coverH);
+          drawRestOfProfile();
+        }
+        return;
+      }
       var isDark = target.classList.contains('dark-mode');
       var W = target.offsetWidth || 380;
       var headerH = 58;
