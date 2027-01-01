@@ -3383,7 +3383,7 @@
     ctx.restore();
   }
 
- function downloadChatImage() {
+  function downloadChatImage() {
     var target = document.getElementById('captureArea');
     var chatBody = document.getElementById('chatBody');
     if (!target || !chatBody) return;
@@ -3393,9 +3393,9 @@
     if (btn) btn.innerHTML = '⏳ Đang xuất ảnh...';
 
     try {
-            var profScreen = document.getElementById('profileScreen');
+      var profScreen = document.getElementById('profileScreen');
       if (profScreen && profScreen.style.display === 'flex') {
-                var isDark = profScreen.classList.contains('profile-dark');
+        var isProfDark = profScreen.classList.contains('profile-dark');
         var W = target.clientWidth || 480;
         var H = target.clientHeight || 880;
         var scale = 2;
@@ -3405,7 +3405,7 @@
         var ctx = canvas.getContext('2d');
         ctx.scale(scale, scale);
 
-        ctx.fillStyle = isDark ? '#141518' : '#f4f5f7';
+        ctx.fillStyle = isProfDark ? '#141518' : '#f4f5f7';
         ctx.fillRect(0, 0, W, H);
 
         var coverH = 220;
@@ -3417,7 +3417,6 @@
         var ay = (targetObj && targetObj.avtPosY !== undefined) ? targetObj.avtPosY / 100 : 0.5;
 
         function drawRestOfProfile() {
-          // Mũi tên quay lại trên ảnh bìa
           ctx.fillStyle = 'rgba(0,0,0,0.35)';
           ctx.beginPath();
           ctx.arc(36, 36, 18, 0, Math.PI * 2);
@@ -3430,38 +3429,7 @@
           ctx.lineTo(40, 43);
           ctx.stroke();
 
-          // Nền trắng/tối phần thông tin chính
-          var mainH = 215;
-          ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
-          ctx.fillRect(0, coverH, W, mainH);
-
-          // Avatar tròn có viền & căn góc objectPosition
-          var avtImg = document.getElementById('profileAvt');
-          var avtR = 48;
-          var avtCx = W / 2;
-          var avtCy = coverH;
-          ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
-          ctx.beginPath();
-          ctx.arc(avtCx, avtCy, avtR + 4, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (avtImg && avtImg.complete && avtImg.naturalWidth > 0) {
-            var iw = avtImg.naturalWidth;
-            var ih = avtImg.naturalHeight;
-            var sq = Math.min(iw, ih);
-            var sx = (iw - sq) * ax;
-            var sy = (ih - sq) * ay;
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(avtCx, avtCy, avtR, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.clip();
-            ctx.drawImage(avtImg, sx, sy, sq, sq, avtCx - avtR, avtCy - avtR, avtR * 2, avtR * 2);
-            ctx.restore();
-          }
-
-          // Tên & Bio
-                    var pName = document.getElementById('profileName').innerText || '';
+          var pName = document.getElementById('profileName').innerText || '';
           var pBio = document.getElementById('displayBio').innerText || '';
 
           ctx.font = '14px Arial, sans-serif';
@@ -3472,7 +3440,6 @@
           ctx.fillStyle = isProfDark ? '#1c1e22' : '#ffffff';
           ctx.fillRect(0, coverH, W, mainH);
 
-          // Vẽ lại Avatar đè lên mép trên mainH
           var avtImg = document.getElementById('profileAvt');
           var avtR = 48;
           var avtCx = W / 2;
@@ -3526,9 +3493,8 @@
           });
           ctx.textAlign = 'left';
 
-          // Danh sách thông tin Giới tính / Ngày sinh / Điện thoại
           var listTop = coverH + mainH + 8;
-          ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
+          ctx.fillStyle = isProfDark ? '#1c1e22' : '#ffffff';
           ctx.fillRect(0, listTop, W, H - listTop);
 
           var rows = [
@@ -3538,14 +3504,14 @@
           ];
           rows.forEach(function(rw, idx) {
             var ry = listTop + 34 + idx * 48;
-            ctx.fillStyle = isDark ? '#9ca3af' : '#777777';
+            ctx.fillStyle = isProfDark ? '#9ca3af' : '#777777';
             ctx.font = '14.5px Arial, sans-serif';
             ctx.fillText(rw.label, 20, ry);
-            ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
+            ctx.fillStyle = isProfDark ? '#f1f3f5' : '#111111';
             ctx.font = '600 14.5px Arial, sans-serif';
             ctx.fillText(rw.val, 130, ry);
             if (idx < rows.length - 1) {
-              ctx.strokeStyle = isDark ? '#2a2d34' : '#f0f0f0';
+              ctx.strokeStyle = isProfDark ? '#2a2d34' : '#f0f0f0';
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.moveTo(20, ry + 18);
@@ -3599,8 +3565,10 @@
         }
         return;
       }
+
+      /* XUẤT ẢNH ĐOẠN CHAT */
       var isDark = target.classList.contains('dark-mode');
-      var W = target.offsetWidth || 380;
+      var W = target.clientWidth || 480;
       var headerH = 58;
       var footerH = 48;
       var visibleH = chatBody.clientHeight;
@@ -3633,12 +3601,12 @@
 
           if (el.classList.contains('time-divider') || el.classList.contains('system-notice')) {
             var txt = el.innerText;
-            ctx.font = '600 11.5px Arial, sans-serif';
+            ctx.font = 'bold 11.5px Arial, sans-serif';
             var tw = Math.min(W - 40, ctx.measureText(txt).width + 24);
-            ctx.fillStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.32)';
+            ctx.fillStyle = isDark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.32)';
             roundRect(ctx, (W - tw) / 2, topY, tw, r.height, 12);
             ctx.fill();
-            ctx.fillStyle = '#fff';
+            ctx.fillStyle = '#ffffff';
             ctx.textAlign = 'center';
             ctx.fillText(txt, W / 2, topY + r.height / 2 + 4);
             ctx.textAlign = 'left';
@@ -3653,97 +3621,102 @@
             var msgAvt = el.querySelector('.msg-avatar');
             if (msgAvt) {
               var ar = msgAvt.getBoundingClientRect();
-              drawImageCoverCircle(ctx, msgAvt, (ar.left - bodyRect.left) + 14, (ar.top - bodyRect.top) + headerH + 14, 14);
-            }
-
-            var bubble = el.querySelector('.bubble');
-            if (!bubble) continue;
-            var br = bubble.getBoundingClientRect();
-            var bx = br.left - bodyRect.left;
-            var by = (br.top - bodyRect.top) + headerH;
-            var bw = br.width;
-            var bh = br.height;
-
-                        var chatImg = bubble.querySelector('.msg-body-content img');
-            var callBox = bubble.querySelector('.call-box');
-
-            if (bubble.classList.contains('img-bubble') && chatImg && chatImg.complete && chatImg.naturalWidth > 0) {
-              ctx.save();
-              roundRect(ctx, bx, by, bw, bh, 14);
-              ctx.clip();
-              ctx.drawImage(chatImg, bx, by, bw, bh);
-              ctx.restore();
-            } else if (callBox) {
-              ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
-              roundRect(ctx, bx, by, bw, bh, 16);
-              ctx.fill();
-
-              var titleEl = callBox.querySelector('.call-title');
-              var subEl = callBox.querySelector('.call-sub');
-              var isMissed = titleEl && titleEl.classList.contains('missed-text');
-
-              ctx.fillStyle = isMissed ? 'rgba(239, 68, 68, 0.2)' : 'rgba(59, 130, 246, 0.2)';
-              ctx.beginPath();
-              ctx.arc(bx + 30, by + 27, 17, 0, Math.PI * 2);
-              ctx.fill();
-
-              ctx.fillStyle = isMissed ? '#ef4444' : '#3b82f6';
-              ctx.font = '15px Arial, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.fillText('📞', bx + 30, by + 32);
-              ctx.textAlign = 'left';
-
-              ctx.fillStyle = isMissed ? '#f87171' : (isDark ? '#f1f3f5' : '#111111');
-              ctx.font = 'bold 14px Arial, sans-serif';
-              ctx.fillText(titleEl ? titleEl.innerText : 'Cuộc gọi', bx + 55, by + 24);
-
-              ctx.fillStyle = isDark ? '#9ca3af' : '#6b7280';
-              ctx.font = '12px Arial, sans-serif';
-              ctx.fillText(subEl ? subEl.innerText : '', bx + 55, by + 41);
-
-              ctx.strokeStyle = 'rgba(128, 128, 128, 0.25)';
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(bx + 12, by + bh - 30);
-              ctx.lineTo(bx + bw - 12, by + bh - 30);
-              ctx.stroke();
-
-              ctx.fillStyle = isDark ? '#60a5fa' : '#3b82f6';
-              ctx.font = 'bold 12px Arial, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.fillText('GỌI LẠI', bx + bw / 2, by + bh - 11);
-              ctx.textAlign = 'left';
-            } else {
-              var contentEl = bubble.querySelector('.msg-body-content');
-              var msgText = contentEl ? contentEl.innerText : '';
-              var senderNameEl = el.querySelector('.sender-name');
-              var fontStyle = '700 15px Arial, sans-serif';
-              var lineH = 20;
-var padX = 14;
-var padTop = 9;
-ctx.font = fontStyle;
-var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 12);
-ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
-roundRect(ctx, bx, by, bw, bh, 16);
-ctx.fill();
-if (senderNameEl) {
-  ctx.fillStyle = isDark ? '#9ca3af' : '#526071';
-  ctx.font = '600 12px Arial, sans-serif';
-  ctx.fillText(senderNameEl.innerText, bx + 2, by - 5);
+  drawImageCoverCircle(ctx, msgAvt, (ar.left - bodyRect.left) + 14, (ar.top - bodyRect.top) + headerH + 14, 14);
 }
-ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
-ctx.font = fontStyle;
-for (var ln = 0; ln < linesArr.length; ln++) {
-  ctx.fillText(linesArr[ln], bx + padX, by + padTop + 14 + ln * lineH);
+
+var bubble = el.querySelector('.bubble');
+if (!bubble) continue;
+var br = bubble.getBoundingClientRect();
+var bx = br.left - bodyRect.left;
+var by = (br.top - bodyRect.top) + headerH;
+var bw = br.width;
+var bh = br.height;
+
+var chatImg = bubble.querySelector('.msg-body-content img');
+var callBox = bubble.querySelector('.call-box') || bubble.querySelector('.call-title');
+
+if (bubble.classList.contains('img-bubble') && chatImg && chatImg.complete && chatImg.naturalWidth > 0) {
+  ctx.save();
+  roundRect(ctx, bx, by, bw, bh, 14);
+  ctx.clip();
+  ctx.drawImage(chatImg, bx, by, bw, bh);
+  ctx.restore();
+} else if (callBox) {
+  ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
+  roundRect(ctx, bx, by, bw, bh, 16);
+  ctx.fill();
+
+  var titleEl = bubble.querySelector('.call-title');
+  var subEl = bubble.querySelector('.call-sub');
+  var isMissed = titleEl && titleEl.classList.contains('missed-text');
+
+  ctx.fillStyle = isMissed ? 'rgba(239, 68, 68, 0.2)' : 'rgba(59, 130, 246, 0.2)';
+  ctx.beginPath();
+  ctx.arc(bx + 30, by + 27, 17, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = isMissed ? '#ef4444' : '#3b82f6';
+  ctx.font = '15px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('📞', bx + 30, by + 32);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = isMissed ? '#f87171' : (isDark ? '#f1f3f5' : '#111111');
+  ctx.font = 'bold 14px Arial, sans-serif';
+  ctx.fillText(titleEl ? titleEl.innerText : 'Cuộc gọi', bx + 55, by + 24);
+
+  ctx.fillStyle = isDark ? '#9ca3af' : '#6b7280';
+  ctx.font = '12px Arial, sans-serif';
+  ctx.fillText(subEl ? subEl.innerText : '', bx + 55, by + 41);
+
+  ctx.strokeStyle = 'rgba(128, 128, 128, 0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(bx + 12, by + bh - 30);
+  ctx.lineTo(bx + bw - 12, by + bh - 30);
+  ctx.stroke();
+
+  ctx.fillStyle = isDark ? '#60a5fa' : '#3b82f6';
+  ctx.font = 'bold 12px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GỌI LẠI', bx + bw / 2, by + bh - 11);
+  ctx.textAlign = 'left';
+} else {
+  var contentEl = bubble.querySelector('.msg-body-content');
+  var msgText = contentEl ? contentEl.innerText : '';
+  var senderNameEl = el.querySelector('.sender-name');
+  var fontStyle = 'bold 14.5px Arial, sans-serif';
+  var lineH = 20;
+  var padX = 14;
+  var padTop = 9;
+
+  if (senderNameEl) {
+    var snr = senderNameEl.getBoundingClientRect();
+    ctx.fillStyle = isDark ? '#9ca3af' : '#526071';
+    ctx.font = 'bold 12px Arial, sans-serif';
+    ctx.fillText(senderNameEl.innerText, snr.left - bodyRect.left, (snr.top - bodyRect.top) + headerH + 12);
+  }
+
+  ctx.fillStyle = isMe ? (isDark ? '#20374c' : '#e5efff') : (isDark ? '#26282c' : '#ffffff');
+  roundRect(ctx, bx, by, bw, bh, 16);
+  ctx.fill();
+
+  ctx.font = fontStyle;
+  var linesArr = getWrappedLines(ctx, msgText, bw - padX * 2 + 12);
+  ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
+  for (var ln = 0; ln < linesArr.length; ln++) {
+    ctx.fillText(linesArr[ln], bx + padX, by + padTop + 14 + ln * lineH);
+  }
 }
-}
+
 var timeEl = el.querySelector('.msg-time');
 if (timeEl) {
   var tr = timeEl.getBoundingClientRect();
   ctx.fillStyle = isDark ? '#d1d5db' : '#4b5563';
-  ctx.font = '600 11px Arial, sans-serif';
+  ctx.font = 'bold 11px Arial, sans-serif';
   ctx.fillText(timeEl.innerText, tr.left - bodyRect.left, (tr.top - bodyRect.top) + headerH + 11);
 }
+
 var reactEl = bubble.querySelector('.reaction-badge');
 if (reactEl) {
   ctx.fillStyle = isDark ? '#2b2e34' : '#ffffff';
@@ -3755,6 +3728,7 @@ if (reactEl) {
 }
 }
 ctx.restore();
+
 ctx.fillStyle = isDark ? '#1c1e22' : '#0084ff';
 ctx.fillRect(0, 0, W, headerH);
 ctx.strokeStyle = '#ffffff';
@@ -3764,6 +3738,7 @@ ctx.moveTo(22, 22);
 ctx.lineTo(15, 29);
 ctx.lineTo(22, 36);
 ctx.stroke();
+
 drawImageCoverCircle(ctx, document.getElementById('headerAvatar'), 51, 29, 18);
 var roomName = document.getElementById('displayName').innerText || 'Zalo';
 var roomStatus = document.getElementById('displayStatus').innerText || '';
@@ -3773,20 +3748,24 @@ ctx.fillText(roomName, 78, 28);
 ctx.fillStyle = 'rgba(255,255,255,0.8)';
 ctx.font = '11px Arial, sans-serif';
 ctx.fillText(roomStatus, 78, 45);
+
 ctx.fillStyle = isDark ? '#1c1e22' : '#ffffff';
 ctx.fillRect(0, H - footerH, W, footerH);
 ctx.fillStyle = '#888888';
 ctx.font = '14px Arial, sans-serif';
 ctx.fillText('Tin nhắn', 45, H - 19);
+
 var link = document.createElement('a');
-var cleanName = roomName.trim().replace(/\s+/g, '_');
-link.download = 'Zalo_' + cleanName + '_' + Date.now() + '.png';
+var cleanName = roomName.trim().replace(/\s+/g, '-');
+link.download = 'Zalo-' + cleanName + '-' + Date.now() + '.png';
 link.href = canvas.toDataURL('image/png');
 document.body.appendChild(link);
 link.click();
 document.body.removeChild(link);
+
 if (btn) btn.innerHTML = oldText;
 }
+
 var currentWp = getCurrentRoomWallpaper();
 if (currentWp) {
   var bgImg = new Image();
@@ -3823,7 +3802,6 @@ if (currentWp) {
   if (btn) btn.innerHTML = oldText;
 }
 }
-
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
