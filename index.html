@@ -3461,33 +3461,68 @@
           }
 
           // Tên & Bio
-          var pName = document.getElementById('profileName').innerText || '';
+                    var pName = document.getElementById('profileName').innerText || '';
           var pBio = document.getElementById('displayBio').innerText || '';
+
+          ctx.font = '14px Arial, sans-serif';
+          var bioLines = getWrappedLines(ctx, pBio, W - 40);
+          var extraBioH = Math.max(0, bioLines.length - 1) * 19;
+
+          var mainH = 215 + extraBioH;
+          ctx.fillStyle = isProfDark ? '#1c1e22' : '#ffffff';
+          ctx.fillRect(0, coverH, W, mainH);
+
+          // Vẽ lại Avatar đè lên mép trên mainH
+          var avtImg = document.getElementById('profileAvt');
+          var avtR = 48;
+          var avtCx = W / 2;
+          var avtCy = coverH;
+          ctx.fillStyle = isProfDark ? '#1c1e22' : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(avtCx, avtCy, avtR + 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (avtImg && avtImg.complete && avtImg.naturalWidth > 0) {
+            var iw = avtImg.naturalWidth;
+            var ih = avtImg.naturalHeight;
+            var sq = Math.min(iw, ih);
+            var sx = (iw - sq) * ax;
+            var sy = (ih - sq) * ay;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(avtCx, avtCy, avtR, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(avtImg, sx, sy, sq, sq, avtCx - avtR, avtCy - avtR, avtR * 2, avtR * 2);
+            ctx.restore();
+          }
+
           ctx.textAlign = 'center';
-          ctx.fillStyle = isDark ? '#f1f3f5' : '#111111';
+          ctx.fillStyle = isProfDark ? '#f1f3f5' : '#111111';
           ctx.font = 'bold 21px Arial, sans-serif';
           ctx.fillText(pName, W / 2, coverH + 74);
 
-          ctx.fillStyle = isDark ? '#9ca3af' : '#666666';
+          ctx.fillStyle = isProfDark ? '#9ca3af' : '#666666';
           ctx.font = '14px Arial, sans-serif';
-          ctx.fillText(pBio, W / 2, coverH + 98);
+          for (var bl = 0; bl < bioLines.length; bl++) {
+            ctx.fillText(bioLines[bl], W / 2, coverH + 98 + bl * 19);
+          }
 
-          // 3 nút tròn Nhắn tin / Gọi thoại / Gọi video
           var acts = [
             { icon: '💬', label: 'Nhắn tin', x: W / 2 - 90 },
             { icon: '📞', label: 'Gọi thoại', x: W / 2 },
             { icon: '📹', label: 'Gọi video', x: W / 2 + 90 }
           ];
           acts.forEach(function(a) {
-            ctx.fillStyle = isDark ? '#26282c' : '#f0f4f8';
+            ctx.fillStyle = isProfDark ? '#26282c' : '#f0f4f8';
             ctx.beginPath();
-            ctx.arc(a.x, coverH + 142, 22, 0, Math.PI * 2);
+            ctx.arc(a.x, coverH + 142 + extraBioH, 22, 0, Math.PI * 2);
             ctx.fill();
             ctx.font = '18px Arial, sans-serif';
-            ctx.fillText(a.icon, a.x, coverH + 148);
-            ctx.fillStyle = isDark ? '#9ca3af' : '#333333';
+            ctx.fillText(a.icon, a.x, coverH + 148 + extraBioH);
+            ctx.fillStyle = isProfDark ? '#9ca3af' : '#333333';
             ctx.font = '12.5px Arial, sans-serif';
-            ctx.fillText(a.label, a.x, coverH + 182);
+            ctx.fillText(a.label, a.x, coverH + 182 + extraBioH);
           });
           ctx.textAlign = 'left';
 
