@@ -2036,32 +2036,32 @@
     border: 5px solid #9CA3AF !important;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
   }
-  /* GIAO DIỆN ĐÊM (DARK MODE) CHO MÀN HÌNH PROFILE */
-  .phone-frame.dark-mode .profile-screen {
+   /* GIAO DIỆN ĐÊM RIÊNG BIỆT CHO PROFILE (KHÔNG ẢNH HƯỞNG CHAT) */
+  .profile-screen.profile-dark {
     background: #141518 !important;
   }
-  .phone-frame.dark-mode .profile-main,
-  .phone-frame.dark-mode .profile-info-list {
+  .profile-screen.profile-dark .profile-main,
+  .profile-screen.profile-dark .profile-info-list {
     background: #1c1e22 !important;
     border-color: #2a2d34 !important;
   }
-  .phone-frame.dark-mode .profile-name,
-  .phone-frame.dark-mode .p-info-val {
+  .profile-screen.profile-dark .profile-name,
+  .profile-screen.profile-dark .p-info-val {
     color: #f1f3f5 !important;
   }
-  .phone-frame.dark-mode .profile-bio,
-  .phone-frame.dark-mode .p-info-label,
-  .phone-frame.dark-mode .p-act-item {
+  .profile-screen.profile-dark .profile-bio,
+  .profile-screen.profile-dark .p-info-label,
+  .profile-screen.profile-dark .p-act-item {
     color: #9ca3af !important;
   }
-  .phone-frame.dark-mode .p-act-circle {
+  .profile-screen.profile-dark .p-act-circle {
     background: #26282c !important;
     color: #60a5fa !important;
   }
-  .phone-frame.dark-mode .p-info-row {
+  .profile-screen.profile-dark .p-info-row {
     border-bottom-color: #2a2d34 !important;
   }
-  .phone-frame.dark-mode .profile-avt {
+  .profile-screen.profile-dark .profile-avt {
     border-color: #1c1e22 !important;
   }
 
@@ -2257,7 +2257,7 @@
         <div class="profile-back" onclick="toggleProfile(false)">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
         </div>
-        <div onclick="toggleChatTheme()" title="Đổi giao diện Sáng/Đêm" style="position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;">🌓</div>
+        <div id="btnToggleProfileTheme" onclick="toggleProfileTheme()" title="Đổi giao diện Sáng/Đêm riêng cho Profile" style="position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;">🌓</div>
       </div>
       <div class="profile-main">
         <img src="" id="profileAvt" class="profile-avt">
@@ -2469,6 +2469,14 @@
       return (partner && partner.wallpaper) ? partner.wallpaper : '';
     }
   }
+    function toggleProfileTheme() {
+    appState.isProfileDark = !appState.isProfileDark;
+    var prof = document.getElementById('profileScreen');
+    if (prof) {
+      prof.classList.toggle('profile-dark', !!appState.isProfileDark);
+    }
+    saveState();
+  }
   function toggleChatTheme() {
     appState.isDark = !appState.isDark;
     applyThemeAndWallpaper();
@@ -2491,6 +2499,8 @@
     var btnTheme = document.getElementById('btnToggleTheme');
 
     if (phone) phone.classList.toggle('dark-mode', !!appState.isDark);
+        var prof = document.getElementById('profileScreen');
+    if (prof) prof.classList.toggle('profile-dark', !!appState.isProfileDark);
     if (btnTheme) btnTheme.innerHTML = appState.isDark ? '☀️ Giao diện: Đêm' : '🌙 Giao diện: Ngày';
 
     if (chatBody) {
@@ -3338,6 +3348,7 @@
     try {
             var profScreen = document.getElementById('profileScreen');
       if (profScreen && profScreen.style.display === 'flex') {
+                var isDark = profScreen.classList.contains('profile-dark');
         var W = target.clientWidth || 480;
         var H = target.clientHeight || 880;
         var scale = 2;
