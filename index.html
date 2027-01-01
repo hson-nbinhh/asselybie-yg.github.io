@@ -2064,7 +2064,38 @@
   .profile-screen.profile-dark .profile-avt {
     border-color: #1c1e22 !important;
   }
-
+  #panelMsgInput,
+  #profBio {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+    resize: none;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+  #msgInput {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    padding: 4px;
+    background: transparent;
+    color: inherit;
+    resize: none;
+    font-family: inherit;
+    line-height: 1.35;
+    max-height: 90px;
+    overflow-y: auto;
+  }
+  #displayBio {
+    white-space: pre-wrap !important;
+    line-height: 1.45;
+  }
 </style>
 </head>
 <body>
@@ -2144,7 +2175,7 @@
 <div class="control-group">
   <label>Soạn tin nhắn & Chỉnh giờ</label>
   <div class="row-2">
-    <input type="text" id="panelMsgInput" placeholder="Nhập nội dung tin nhắn..." onkeydown="if(event.key==='Enter') sendFromPanel()" style="flex:2;">
+    <textarea id="panelMsgInput" rows="2" placeholder="Nhập nội dung (Shift+Enter xuống dòng)..." onkeydown="handleChatKeydown(event, 'panel')"></textarea>
     <input type="text" id="customMsgTime" placeholder="Giờ..." title="Nhập giờ tùy ý (VD: 19:05) hoặc để trống lấy giờ hiện tại" style="flex:1;text-align:center;">
   </div>
   <button type="button" class="btn" style="margin-top:6px;" onclick="sendFromPanel()">+ Gửi tin nhắn</button>
@@ -2176,7 +2207,7 @@
       <label class="btn btn-dark" for="coverUpload">Đổi ảnh bìa</label>
       <input type="file" id="coverUpload" accept="image/*" style="display:none;" onchange="uploadCover(event)">
     </div>
-    <input type="text" id="profBio" value="Sống đơn giản cho đời thanh thản ✨" placeholder="Tiểu sử (Bio)" oninput="updateProfileFields()">
+   <textarea id="profBio" rows="2" placeholder="Tiểu sử / Bio (Shift+Enter xuống dòng)..." oninput="updateProfileFields()"></textarea>
     <input type="text" id="profDob" value="15/08/2002" placeholder="Ngày sinh" oninput="updateProfileFields()">
     <div class="row-2">
   <input type="text" id="profGender" placeholder="Giới tính (Nam/Nữ)..." oninput="updateProfileFields()">
@@ -2242,7 +2273,7 @@
     <!-- 3. Thanh nhập liệu dưới đáy -->
     <div class="zalo-footer">
       <span class="footer-icon">😊</span>
-      <input type="text" id="msgInput" placeholder="Tin nhắn" onkeydown="if(event.key==='Enter') sendMessage()">
+     <textarea id="msgInput" rows="1" placeholder="Tin nhắn" onkeydown="handleChatKeydown(event, 'phone')" oninput="autoResizeChatInput(this)"></textarea>
       <input type="text" id="customMsgTime" class="custom-time-input" placeholder="Giờ...">
       <label for="chatImgInput" class="footer-icon" title="Gửi ảnh">🖼️</label>
       <input type="file" id="chatImgInput" accept="image/*" style="display:none;" onchange="sendChatImage(event)">
@@ -3277,7 +3308,23 @@
     input.value = '';
     input.focus();
   }
+  function handleChatKeydown(e, source) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (source === 'panel') {
+        sendFromPanel();
+      } else {
+        sendMessage();
+        var inp = document.getElementById('msgInput');
+        if (inp) inp.style.height = 'auto';
+      }
+    }
+  }
 
+  function autoResizeChatInput(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 90) + 'px';
+  }
   function sendMessage() {
     var input = document.getElementById('msgInput');
     var text = input.value.trim();
